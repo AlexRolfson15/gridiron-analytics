@@ -369,16 +369,87 @@ def build_seed_datasets():
 
 
 
+
+
+def _extract_game_winner(game: dict):
+    if game.get("winner_team"):
+        return game["winner_team"]
+    away_score = game.get("away_score")
+    home_score = game.get("home_score")
+    if away_score is not None and home_score is not None:
+        try:
+            a_val = float(away_score)
+            h_val = float(home_score)
+            if a_val > h_val:
+                return game.get("away") or game.get("away_team")
+            if h_val > a_val:
+                return game.get("home") or game.get("home_team")
+        except (TypeError, ValueError):
+            pass
+    return None
+
+
+def resolve_cfp_advancement(games: list) -> list:
+    """Auto-advance winners from CFP First Round -> Quarterfinals -> Semifinals -> National Championship."""
+    by_id = {g.get("game_id"): g for g in games if g.get("game_id")}
+    winners = {gid: _extract_game_winner(g) for gid, g in by_id.items()}
+
+    # Quarterfinal feeders (fixed 2026-27 CFP bracket)
+    qf_feeders = {
+        "ncaaf_w17_1": ("ncaaf_w16_4", "away"),  # Fiesta Bowl: MIA/TTU winner vs #2 Utah
+        "ncaaf_w17_2": ("ncaaf_w16_2", "away"),  # Cotton Bowl: TENN/IOWA winner vs #3 Notre Dame
+        "ncaaf_w17_3": ("ncaaf_w16_1", "away"),  # Peach Bowl: BYU/IND winner vs #1 Georgia
+        "ncaaf_w17_4": ("ncaaf_w16_3", "away"),  # Rose Bowl: TEX/BSU winner vs #4 Wake Forest
+    }
+    for qf_id, (feeder_id, slot) in qf_feeders.items():
+        if qf_id in by_id and winners.get(feeder_id):
+            by_id[qf_id][slot] = winners[feeder_id]
+
+    winners = {gid: _extract_game_winner(g) for gid, g in by_id.items()}
+
+    # Semifinal feeders (Orange Bowl: Peach vs Rose; Sugar Bowl: Fiesta vs Cotton)
+    sf_feeders = {
+        "ncaaf_w18_1": ("ncaaf_w17_3", "ncaaf_w17_4"),
+        "ncaaf_w18_2": ("ncaaf_w17_1", "ncaaf_w17_2"),
+    }
+    for sf_id, (away_feeder, home_feeder) in sf_feeders.items():
+        if sf_id in by_id:
+            if winners.get(away_feeder):
+                by_id[sf_id]["away"] = winners[away_feeder]
+            if winners.get(home_feeder):
+                by_id[sf_id]["home"] = winners[home_feeder]
+
+    winners = {gid: _extract_game_winner(g) for gid, g in by_id.items()}
+
+    # National Championship feeder (Orange Bowl winner vs Sugar Bowl winner)
+    if "ncaaf_w19_1" in by_id:
+        if winners.get("ncaaf_w18_1"):
+            by_id["ncaaf_w19_1"]["away"] = winners["ncaaf_w18_1"]
+        if winners.get("ncaaf_w18_2"):
+            by_id["ncaaf_w19_1"]["home"] = winners["ncaaf_w18_2"]
+
+    return games
+
+
 def fetch_live_or_fallback_slates(league: str, model=None):
     if league != "nfl":
         return [
-        # Week 15: Army-Navy & Early Bowls
+        # Week 15: Army-Navy & Bowl Slate
         {"game_id": "ncaaf_w15_1", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Sat Dec 12, 1:00 PM MT", "away": "ncaaf_NAVY", "home": "ncaaf_ARMY", "vegas_spread": -3.5},
         {"game_id": "ncaaf_w15_2", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Tue Dec 15, 3:30 PM MT (Salute to Veterans Bowl)", "away": "ncaaf_KSU", "home": "ncaaf_TULSA", "vegas_spread": 2.5},
         {"game_id": "ncaaf_w15_3", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Tue Dec 15, 7:00 PM MT (Frisco Football Classic)", "away": "ncaaf_UNT", "home": "ncaaf_UB", "vegas_spread": -4.5},
         {"game_id": "ncaaf_w15_4", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Wed Dec 16, 5:30 PM MT (San Juan Bowl)", "away": "ncaaf_USA", "home": "ncaaf_FRES", "vegas_spread": 3.0},
         {"game_id": "ncaaf_w15_5", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Fri Dec 18, 9:00 AM MT (Boca Raton Bowl)", "away": "ncaaf_UCONN", "home": "ncaaf_FAU", "vegas_spread": -6.0},
         {"game_id": "ncaaf_w15_6", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Fri Dec 18, 12:30 PM MT (Gasparilla Bowl)", "away": "ncaaf_CIN", "home": "ncaaf_BAMA", "vegas_spread": 13.5},
+        {"game_id": "ncaaf_w15_7", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Thu Dec 24, 5:00 PM MT (Hawai'i Bowl)", "away": "ncaaf_SDSU", "home": "ncaaf_UNLV", "vegas_spread": -2.0},
+        {"game_id": "ncaaf_w15_8", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Thu Dec 24, 7:30 PM MT (Las Vegas Bowl)", "away": "ncaaf_MISS", "home": "ncaaf_USC", "vegas_spread": 3.0},
+        {"game_id": "ncaaf_w15_9", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Wed Dec 30, 1:00 PM MT (ReliaQuest Bowl)", "away": "ncaaf_UF", "home": "ncaaf_NEB", "vegas_spread": -4.5},
+        {"game_id": "ncaaf_w15_10", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Wed Dec 30, 6:00 PM MT (Music City Bowl)", "away": "ncaaf_UK", "home": "ncaaf_PSU", "vegas_spread": 5.5},
+        {"game_id": "ncaaf_w15_11", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Thu Dec 31, 10:00 AM MT (Gator Bowl)", "away": "ncaaf_AUB", "home": "ncaaf_LOU", "vegas_spread": -3.5},
+        {"game_id": "ncaaf_w15_12", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Thu Dec 31, 1:00 PM MT (Citrus Bowl)", "away": "ncaaf_OU", "home": "ncaaf_WISC", "vegas_spread": -6.0},
+        {"game_id": "ncaaf_w15_13", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Thu Dec 31, 1:30 PM MT (Texas Bowl)", "away": "ncaaf_MIZ", "home": "ncaaf_BAY", "vegas_spread": -2.5},
+        {"game_id": "ncaaf_w15_14", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Fri Jan 1, 12:00 PM MT (Liberty Bowl)", "away": "ncaaf_LSU", "home": "ncaaf_ISU", "vegas_spread": -3.0},
+        {"game_id": "ncaaf_w15_15", "week_label": "Week 15 (Army-Navy & Bowls)", "kickoff_label": "Sat Jan 2, 12:00 PM MT (Birmingham Bowl)", "away": "ncaaf_SC", "home": "ncaaf_ECU", "vegas_spread": -4.0},
 
         # CFP First Round - All 4 matchups
         {"game_id": "ncaaf_w16_1", "week_label": "CFP First Round", "kickoff_label": "Fri Dec 18, 6:00 PM MT", "away": "ncaaf_IND", "home": "ncaaf_BYU", "vegas_spread": 2.5},
@@ -386,15 +457,18 @@ def fetch_live_or_fallback_slates(league: str, model=None):
         {"game_id": "ncaaf_w16_3", "week_label": "CFP First Round", "kickoff_label": "Sat Dec 19, 1:30 PM MT", "away": "ncaaf_BSU", "home": "ncaaf_TEX", "vegas_spread": 20.5},
         {"game_id": "ncaaf_w16_4", "week_label": "CFP First Round", "kickoff_label": "Sat Dec 19, 5:30 PM MT", "away": "ncaaf_TTU", "home": "ncaaf_MIA", "vegas_spread": 6.5},
 
-        # CFP Quarterfinals (undecided opponents marked as TBD)
+        # CFP Quarterfinals (auto-populate from First Round winners; TBD until decided)
         {"game_id": "ncaaf_w17_1", "week_label": "CFP Quarterfinals", "kickoff_label": "Wed Dec 30, 5:30 PM MT (Vrbo Fiesta Bowl)", "away": "TBD", "home": "ncaaf_UTAH", "vegas_spread": 0.0},
         {"game_id": "ncaaf_w17_2", "week_label": "CFP Quarterfinals", "kickoff_label": "Fri Jan 1, 10:00 AM MT (Goodyear Cotton Bowl)", "away": "TBD", "home": "ncaaf_ND", "vegas_spread": 0.0},
         {"game_id": "ncaaf_w17_3", "week_label": "CFP Quarterfinals", "kickoff_label": "Fri Jan 1, 2:00 PM MT (Chick-fil-A Peach Bowl)", "away": "TBD", "home": "ncaaf_UGA", "vegas_spread": 0.0},
         {"game_id": "ncaaf_w17_4", "week_label": "CFP Quarterfinals", "kickoff_label": "Fri Jan 1, 6:00 PM MT (Rose Bowl)", "away": "TBD", "home": "ncaaf_WAKE", "vegas_spread": 0.0},
 
-        # CFP Semifinals (TBD until Quarterfinals conclude)
+        # CFP Semifinals (auto-populate from Quarterfinal winners)
         {"game_id": "ncaaf_w18_1", "week_label": "CFP Semifinals", "kickoff_label": "Thu Jan 14, 5:30 PM MT (Capital One Orange Bowl)", "away": "TBD", "home": "TBD", "vegas_spread": 0.0},
         {"game_id": "ncaaf_w18_2", "week_label": "CFP Semifinals", "kickoff_label": "Fri Jan 15, 5:30 PM MT (Allstate Sugar Bowl)", "away": "TBD", "home": "TBD", "vegas_spread": 0.0},
+
+        # CFP National Championship (auto-populate from Semifinal winners)
+        {"game_id": "ncaaf_w19_1", "week_label": "CFP National Championship", "kickoff_label": "Mon Jan 25, 5:30 PM MT (Allegiant Stadium)", "away": "TBD", "home": "TBD", "vegas_spread": 0.0},
         ]
 
 
@@ -509,6 +583,8 @@ def run_pipeline():
         )
 
         slates = fetch_live_or_fallback_slates(league)
+    if league == "ncaaf":
+        slates = resolve_cfp_advancement(slates)
         if league != "nfl":
             slates.sort(
                 key=lambda g: -max(
