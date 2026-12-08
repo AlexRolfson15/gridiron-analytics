@@ -69,7 +69,7 @@ def get_overview(league: str = Query("nfl", pattern="^(nfl|ncaaf)$"), week: str 
         WHERE s.league = %s AND s.as_of_timestamp = %s
         ORDER BY s.rank ASC
         """,
-        (league, league),
+        (league, latest_ts),
     )
     ratings = cur.fetchall()
 
