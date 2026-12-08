@@ -301,20 +301,50 @@ def run_pipeline():
             template="(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb)",
         )
 
-        pairs = (
-            [("nfl_DEN", "nfl_KC", "Sun 2:25 PM MT", -2.5), ("nfl_SF", "nfl_CHI", "Sun 6:20 PM MT", -1.5), ("nfl_BUF", "nfl_DET", "Sun 11:00 AM MT", 1.5)]
-            if league == "nfl"
-            else [("ncaaf_BYU", "ncaaf_UTAH", "Postseason / Bowl Slate", 2.5), ("ncaaf_UGA", "ncaaf_TEX", "Championship / Playoff Slate", -3.0), ("ncaaf_ND", "ncaaf_WAKE", "Postseason Slate", -4.5)]
-        )
+        slates = fetch_live_or_fallback_slates(league)
         pred_rows = []
-        for idx_m, (away_k, home_k, kickoff, vegas_sp) in enumerate(pairs):
-            sim = simulate_matchup(latest[home_k]["power_rating"], latest[away_k]["power_rating"], latest[home_k]["pace_sec_per_play"], latest[away_k]["pace_sec_per_play"], vegas_sp)
-            pred_rows.append((now_ts, league, f"{league}_g{idx_m+1}", kickoff, away_k, home_k, sim["pred_away_score"], sim["pred_home_score"], sim["model_spread"], vegas_sp, sim["spread_edge"], sim["home_win_prob"], json.dumps(sim["margin_hist"])))
+        for idx_m, s in enumerate(slates):
+            away_k = s['away']
+            home_k = s['home']
+            kickoff = s['kickoff_label']
+            vegas_sp = float(s['vegas_spread'])
+            week_lbl = s.get('week_label', 'Week 14')
+            game_id = s.get('game_id') or f'{league}_g{idx_m+1}'
+            home_info = latest.get(home_k, {'power_rating': 50.0, 'pace_sec_per_play': 27.5})
+            away_info = latest.get(away_k, {'power_rating': 50.0, 'pace_sec_per_play': 27.5})
+            sim = simulate_matchup(
+                home_info['power_rating'],
+                away_info['power_rating'],
+                home_info['pace_sec_per_play'],
+                away_info['pace_sec_per_play'],
+                vegas_sp,
+            )
+            pred_rows.append((
+                now_ts, league, game_id, week_lbl, kickoff, away_k, home_k,
+                sim['pred_away_score'], sim['pred_home_score'],
+                sim['model_spread'], vegas_sp, sim['spread_edge'],
+                sim['home_win_prob'], json.dumps(sim['margin_hist']),
+            ))
         execute_values(
             cur,
-            "INSERT INTO game_predictions (as_of_timestamp, league, game_id, kickoff_label, away_team_key, home_team_key, pred_away_score, pred_home_score, model_spread, vegas_spread, spread_edge, home_win_prob, margin_hist_json) VALUES %s ON CONFLICT (as_of_timestamp, league, game_id) DO UPDATE SET pred_away_score = EXCLUDED.pred_away_score, pred_home_score = EXCLUDED.pred_home_score",
+            """INSERT INTO game_predictions (
+                as_of_timestamp, league, game_id, week_label, kickoff_label, away_team_key, home_team_key,
+                pred_away_score, pred_home_score, model_spread, vegas_spread, spread_edge,
+                home_win_prob, margin_hist_json
+            ) VALUES %s ON CONFLICT (as_of_timestamp, league, game_id) DO UPDATE SET
+                week_label = EXCLUDED.week_label,
+                kickoff_label = EXCLUDED.kickoff_label,
+                away_team_key = EXCLUDED.away_team_key,
+                home_team_key = EXCLUDED.home_team_key,
+                pred_away_score = EXCLUDED.pred_away_score,
+                pred_home_score = EXCLUDED.pred_home_score,
+                model_spread = EXCLUDED.model_spread,
+                vegas_spread = EXCLUDED.vegas_spread,
+                spread_edge = EXCLUDED.spread_edge,
+                home_win_prob = EXCLUDED.home_win_prob,
+                margin_hist_json = EXCLUDED.margin_hist_json""",
             pred_rows,
-            template="(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb)",
+            template="(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb)",
         )
 
     conn.commit()
