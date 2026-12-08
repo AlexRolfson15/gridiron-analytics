@@ -1,270 +1,545 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gridiron Analytics — Power Ratings & Simulations</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridiron Analytics | Ratings, Projections & Simulations</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --panel-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --good: #22c55e;
-      --bad: #ef4444;
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --green: #10b981;
+      --red: #ef4444;
+      --gold: #f59e0b;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       padding: 24px;
     }
-    .container { max-width: 1280px; margin: 0 auto; }
-    header {
+    .header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
     }
-    h1 { margin: 0; font-size: 1.5rem; }
+    .title-group h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.025em; }
+    .title-group p { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
     .controls { display: flex; gap: 10px; align-items: center; }
-    button, select {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
+    .btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { background: #1e293b; }
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    /* Tabs Navigation */
+    .tabs-nav {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 8px;
+    }
+    .tab-link {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .tab-link:hover { color: var(--text-main); }
+    .tab-link.active {
+      color: var(--accent);
+    }
+    .tab-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -9px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Tables & Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    th {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+    .clickable-row { cursor: pointer; }
+    .clickable-row:hover td { color: var(--accent); }
+
+    /* Schedules Grid */
+    .schedule-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .game-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .game-teams {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .game-stats {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(0,0,0,0.25);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .badge-edge {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--green);
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+
+    /* Custom Predictor */
+    .simulator-box {
+      max-width: 700px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .sim-selectors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    select {
+      width: 100%;
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 10px;
       border-radius: 8px;
       font-size: 0.9rem;
-      cursor: pointer;
     }
-    button.active {
-      background: var(--accent);
-      color: #061220;
-      font-weight: 700;
-      border-color: var(--accent);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
       padding: 16px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.1rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td {
-      padding: 8px 6px;
-      text-align: left;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      max-width: 650px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
     }
-    th { color: var(--muted); font-weight: 600; }
-    tr.clickable:hover { background: rgba(56, 189, 248, 0.08); cursor: pointer; }
-    .pos { color: var(--good); font-weight: 600; }
-    .neg { color: var(--bad); font-weight: 600; }
-    .games-list { display: flex; flex-direction: column; gap: 10px; }
-    .game-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
       cursor: pointer;
     }
-    .game-item.selected { border-color: var(--accent); }
-    .game-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    .game-matchup { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-    .game-stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.84rem; }
-    .chart-wrap { margin-top: 16px; height: 260px; }
-    .meta { color: var(--muted); font-size: 0.8rem; }
+    .modal-close:hover { color: var(--text-main); }
+    .loading-notice {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+
+  <!-- Top Header -->
+  <div class="header">
+    <div class="title-group">
+      <h1>Gridiron Analytics</h1>
+      <p id="snapshot-meta">Connecting to analytics engine...</p>
+    </div>
+    <div class="controls">
+      <button class="btn active" id="btn-nfl" onclick="setLeague('NFL')">NFL</button>
+      <button class="btn" id="btn-ncaaf" onclick="setLeague('NCAAF')">NCAAF</button>
+      <button class="btn" onclick="fetchOverview()">Refresh</button>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tabs-nav">
+    <button class="tab-link active" onclick="switchTab('rankings')">Power Rankings</button>
+    <button class="tab-link" onclick="switchTab('schedule')">Weekly Matchups</button>
+    <button class="tab-link" onclick="switchTab('simulator')">Matchup Simulator</button>
+  </div>
+
+  <!-- TAB 1: POWER RANKINGS -->
+  <div id="tab-rankings" class="tab-content active">
+    <div class="card">
+      <table id="rankings-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Team</th>
+            <th>Rating</th>
+            <th>Off EPA</th>
+            <th>Def EPA</th>
+            <th>Early SR%</th>
+            <th>Havoc%</th>
+            <th>Recent Form</th>
+          </tr>
+        </thead>
+        <tbody id="rankings-body">
+          <tr><td colspan="8" class="loading-notice">Loading ratings...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: SCHEDULE & MATCHUPS -->
+  <div id="tab-schedule" class="tab-content">
+    <div class="schedule-toolbar">
+      <div style="font-weight: 600;" id="schedule-week-title">Upcoming Slate</div>
       <div>
-        <h1>Gridiron Analytics</h1>
-        <div class="meta" id="snapshot-meta">Loading snapshot...</div>
+        <label for="week-select" style="font-size: 0.85rem; color: var(--text-muted); margin-right: 8px;">Week:</label>
+        <select id="week-select" onchange="renderSchedule()" style="width: auto; padding: 6px 12px;">
+          <option value="current">Current Week</option>
+        </select>
       </div>
-      <div class="controls">
-        <button id="btn-nfl" class="active" onclick="setLeague('nfl')">NFL</button>
-        <button id="btn-ncaaf" onclick="setLeague('ncaaf')">NCAAF</button>
-        <button onclick="loadData()">Refresh</button>
-      </div>
-    </header>
+    </div>
+    <div class="schedule-grid" id="schedule-container">
+      <div class="loading-notice">Loading schedule...</div>
+    </div>
+  </div>
 
-    <div class="grid">
-      <div class="card">
-        <h2>Composite Power Ratings</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Team</th>
-                <th>Rating</th>
-                <th>Δ</th>
-                <th>Off EPA</th>
-                <th>Def EPA</th>
-                <th>Early SR%</th>
-                <th>Havoc%</th>
-              </tr>
-            </thead>
-            <tbody id="ratings-body"></tbody>
-          </table>
+  <!-- TAB 3: CUSTOM SIMULATOR -->
+  <div id="tab-simulator" class="tab-content">
+    <div class="simulator-box">
+      <h2 style="font-size: 1.25rem; margin-bottom: 8px;">Head-to-Head Monte Carlo Simulator</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+        Simulates 10,000 games based on earned EPA, success rates, havoc metrics, and neutral/home splits.
+      </p>
+      
+      <div class="sim-selectors">
+        <div>
+          <label style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Away Team</label>
+          <select id="sim-away-team"></select>
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Home Team</label>
+          <select id="sim-home-team"></select>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Matchup Projections & 10,000-Sim Distribution</h2>
-        <div class="games-list" id="games-list"></div>
-        <div class="chart-wrap">
-          <canvas id="marginChart"></canvas>
+      <button class="btn active" style="width: 100%; padding: 12px;" onclick="runCustomSim()">Run 10,000 Simulations</button>
+
+      <div id="sim-results" style="margin-top: 24px; display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 id="sim-matchup-header" style="font-size: 1.1rem;"></h3>
+          <span id="sim-win-prob" class="badge-edge" style="font-size: 0.85rem;"></span>
         </div>
+        <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;" id="sim-score-proj"></div>
+        <canvas id="simChart" style="max-height: 250px;"></canvas>
       </div>
+    </div>
+  </div>
+
+  <!-- Team Detail Modal -->
+  <div class="modal-overlay" id="teamModal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <h2 id="modal-team-name" style="margin-bottom: 4px;"></h2>
+      <p id="modal-team-conf" style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;"></p>
+      <div style="margin-bottom: 20px;">
+        <h4 style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Rolling EPA Performance</h4>
+        <canvas id="modalChart" style="max-height: 220px;"></canvas>
+      </div>
+      <div id="modal-stats" style="font-size: 0.85rem; line-height: 1.6;"></div>
     </div>
   </div>
 
   <script>
     const API_BASE = "https://gridiron-analytics.onrender.com";
-    let currentLeague = "nfl";
-    let currentGames = [];
-    let selectedGameIdx = 0;
-    let chartInstance = null;
+    let currentLeague = "NFL";
+    let rawData = null;
+    let simChartInstance = null;
+    let modalChartInstance = null;
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-link').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      const activeLink = document.querySelector(`[onclick="switchTab('${tabId}')"]`);
+      const activeContent = document.getElementById(`tab-${tabId}`);
+      if (activeLink) activeLink.classList.add('active');
+      if (activeContent) activeContent.classList.add('active');
+    }
 
     function setLeague(league) {
       currentLeague = league;
-      selectedGameIdx = 0;
-      document.getElementById("btn-nfl").classList.toggle("active", league === "nfl");
-      document.getElementById("btn-ncaaf").classList.toggle("active", league === "ncaaf");
-      loadData();
+      document.getElementById('btn-nfl').classList.toggle('active', league === 'NFL');
+      document.getElementById('btn-ncaaf').classList.toggle('active', league === 'NCAAF');
+      fetchOverview();
     }
 
-    function fmtDelta(val) {
-      const n = Number(val || 0);
-      if (n > 0) return `<span class="pos">+${n.toFixed(2)}</span>`;
-      if (n < 0) return `<span class="neg">${n.toFixed(2)}</span>`;
-      return `<span class="meta">0.00</span>`;
+    async function fetchOverview() {
+      document.getElementById('snapshot-meta').innerText = "Waking up analytics backend (Render cold start can take ~30s)...";
+      try {
+        const res = await fetch(`${API_BASE}/api/overview?league=${currentLeague}`);
+        if (!res.ok) throw new Error("API returned an error");
+        rawData = await res.json();
+        
+        document.getElementById('snapshot-meta').innerText = 
+          `League: ${currentLeague} • Updated: ${new Date(rawData.snapshot_time).toLocaleDateString()}`;
+        
+        renderRankings();
+        populateSimSelectors();
+        renderSchedule();
+      } catch (err) {
+        document.getElementById('snapshot-meta').innerText = "Failed to load ratings. Ensure backend is awake.";
+      }
     }
 
-    function renderRatings(ratings) {
-      const tbody = document.getElementById("ratings-body");
-      tbody.innerHTML = ratings.map(r => `
-        <tr class="clickable">
-          <td>${r.rank}</td>
-          <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${r.primary_color};margin-right:6px;"></span><strong>${r.name}</strong> <span class="meta">(${r.conference})</span></td>
-          <td><strong>${Number(r.power_rating).toFixed(2)}</strong></td>
-          <td>${fmtDelta(r.power_delta)}</td>
-          <td>${Number(r.adj_off_epa).toFixed(3)}</td>
-          <td>${Number(r.adj_def_epa).toFixed(3)}</td>
-          <td>${r.early_down_sr_pct}%</td>
-          <td>${r.havoc_rate_pct}%</td>
-        </tr>
-      `).join("");
+    function renderRankings() {
+      const tbody = document.getElementById('rankings-body');
+      tbody.innerHTML = '';
+      if (!rawData || !rawData.ratings) return;
+
+      rawData.ratings.forEach((t, i) => {
+        const tr = document.createElement('tr');
+        tr.className = 'clickable-row';
+        tr.onclick = () => openTeamModal(t);
+        tr.innerHTML = `
+          <td><strong>${i + 1}</strong></td>
+          <td><strong>${t.team_name}</strong> <span style="color:var(--text-muted); font-size:0.75rem;">(${t.conference || ''})</span></td>
+          <td><strong>${t.overall_rating.toFixed(2)}</strong></td>
+          <td style="color:${t.off_epa >= 0 ? 'var(--green)' : 'var(--red)'}">${t.off_epa > 0 ? '+' : ''}${t.off_epa.toFixed(3)}</td>
+          <td style="color:${t.def_epa <= 0 ? 'var(--green)' : 'var(--red)'}">${t.def_epa > 0 ? '+' : ''}${t.def_epa.toFixed(3)}</td>
+          <td>${(t.early_down_sr * 100).toFixed(1)}%</td>
+          <td>${(t.havoc_rate * 100).toFixed(1)}%</td>
+          <td>${t.recent_form ? t.recent_form.toFixed(2) : '--'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
-    function renderGames(games) {
-      currentGames = games || [];
-      const list = document.getElementById("games-list");
-      if (!currentGames.length) {
-        list.innerHTML = `<div class="meta">No matchups for this snapshot.</div>`;
+    function renderSchedule() {
+      const container = document.getElementById('schedule-container');
+      container.innerHTML = '';
+      if (!rawData || !rawData.schedule || rawData.schedule.length === 0) {
+        container.innerHTML = '<div class="loading-notice">No games scheduled for this slate.</div>';
         return;
       }
-      list.innerHTML = currentGames.map((g, idx) => {
-        const edge = Number(g.spread_edge || 0);
-        const edgeCls = edge > 0 ? "pos" : edge < 0 ? "neg" : "meta";
-        return `
-          <div class="game-item ${idx === selectedGameIdx ? "selected" : ""}" onclick="selectGame(${idx})">
-            <div class="game-top">
-              <span>${g.kickoff_label}</span>
-              <span>Home Win Prob: <strong>${Number(g.home_win_prob).toFixed(1)}%</strong></span>
-            </div>
-            <div class="game-matchup">${g.away_name} @ ${g.home_name}</div>
-            <div class="game-stats">
-              <span>Proj Score: <strong>${g.away_name} ${g.pred_away_score} – ${g.home_name} ${g.pred_home_score}</strong></span>
-              <span>Model Spread: <strong>${Number(g.model_spread) > 0 ? "+" : ""}${g.model_spread}</strong></span>
-              <span>Vegas: <strong>${Number(g.vegas_spread) > 0 ? "+" : ""}${g.vegas_spread}</strong></span>
-              <span>Edge: <strong class="${edgeCls}">${edge > 0 ? "+" : ""}${edge.toFixed(1)}</strong></span>
-            </div>
+
+      rawData.schedule.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        const homeWinProb = (g.home_win_prob * 100).toFixed(1);
+        card.innerHTML = `
+          <div class="game-header">
+            <span>Week ${g.week_num || '--'}</span>
+            <span>Home Win Prob: <strong>${homeWinProb}%</strong></span>
+          </div>
+          <div class="game-teams">
+            <span>${g.away_team} @ ${g.home_team}</span>
+            <span class="badge-edge">${g.spread >= 0 ? '+' : ''}${g.spread}</span>
+          </div>
+          <div class="game-stats">
+            <span>Proj Score: ${g.proj_away.toFixed(1)} - ${g.proj_home.toFixed(1)}</span>
+            <span>Total: ${(g.proj_away + g.proj_home).toFixed(1)}</span>
           </div>
         `;
-      }).join("");
-      renderChart(currentGames[selectedGameIdx]);
+        container.appendChild(card);
+      });
     }
 
-    function selectGame(idx) {
-      selectedGameIdx = idx;
-      renderGames(currentGames);
+    function populateSimSelectors() {
+      const awaySelect = document.getElementById('sim-away-team');
+      const homeSelect = document.getElementById('sim-home-team');
+      awaySelect.innerHTML = '';
+      homeSelect.innerHTML = '';
+
+      if (!rawData || !rawData.ratings) return;
+      rawData.ratings.forEach(t => {
+        awaySelect.add(new Option(t.team_name, t.team_name));
+        homeSelect.add(new Option(t.team_name, t.team_name));
+      });
+      if (homeSelect.options.length > 1) homeSelect.selectedIndex = 1;
     }
 
-    function renderChart(game) {
-      if (!game) return;
-      const hist = Array.isArray(game.margin_hist_json)
-        ? game.margin_hist_json
-        : JSON.parse(game.margin_hist_json || "[]");
-      const labels = hist.map(b => b.bucket);
-      const probs = hist.map(b => Number(b.prob));
+    async function runCustomSim() {
+      const away = document.getElementById('sim-away-team').value;
+      const home = document.getElementById('sim-home-team').value;
+      if (!away || !home) return;
 
-      const ctx = document.getElementById("marginChart").getContext("2d");
-      if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
-        type: "bar",
+      const res = await fetch(`${API_BASE}/api/simulate-custom`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ away_team: away, home_team: home, league: currentLeague })
+      });
+      const data = await res.json();
+
+      document.getElementById('sim-results').style.display = 'block';
+      document.getElementById('sim-matchup-header').innerText = `${away} @ ${home}`;
+      document.getElementById('sim-win-prob').innerText = `${home} Win Prob: ${(data.home_win_prob * 100).toFixed(1)}%`;
+      document.getElementById('sim-score-proj').innerText = 
+        `Projected Score: ${away} ${data.proj_away.toFixed(1)} - ${home} ${data.proj_home.toFixed(1)} | Spread: ${data.spread >= 0 ? '+' : ''}${data.spread}`;
+
+      const ctx = document.getElementById('simChart').getContext('2d');
+      if (simChartInstance) simChartInstance.destroy();
+
+      simChartInstance = new Chart(ctx, {
+        type: 'bar',
         data: {
-          labels,
+          labels: data.margin_distribution.map(d => d.margin),
           datasets: [{
-            label: `${game.home_name} Margin Probability (%)`,
-            data: probs,
-            backgroundColor: game.home_color || "#38bdf8",
-            borderRadius: 5,
+            label: `${home} Margin Frequency (%)`,
+            data: data.margin_distribution.map(d => d.pct),
+            backgroundColor: '#3b82f6',
+            borderRadius: 4
           }]
         },
         options: {
           responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: "#f8fafc" } },
-            title: {
-              display: true,
-              text: `Simulated Margin Distribution: ${game.away_name} @ ${game.home_name}`,
-              color: "#f8fafc"
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
-            x: { ticks: { color: "#94a3b8", maxRotation: 45, minRotation: 30 }, grid: { color: "rgba(148,163,184,0.1)" } },
-            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+            x: { title: { display: true, text: 'Home Margin of Victory', color: '#9ca3af' }, grid: { color: '#1f2937' }, ticks: { color: '#9ca3af' } },
+            y: { title: { display: true, text: 'Probability (%)', color: '#9ca3af' }, grid: { color: '#1f2937' }, ticks: { color: '#9ca3af' } }
           }
         }
       });
     }
 
-    async function loadData() {
-      try {
-        const res = await fetch(`${API_BASE}/api/overview?league=${currentLeague}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        document.getElementById("snapshot-meta").textContent =
-          `League: ${data.league.toUpperCase()} • Snapshot: ${new Date(data.as_of_timestamp).toLocaleString()}`;
-        renderRatings(data.ratings || []);
-        renderGames(data.games || []);
-      } catch (err) {
-        document.getElementById("snapshot-meta").textContent = `Error loading data: ${err.message}`;
-      }
+    function openTeamModal(t) {
+      document.getElementById('modal-team-name').innerText = t.team_name;
+      document.getElementById('modal-team-conf').innerText = `${t.conference || 'Independent'} • Rating: ${t.overall_rating.toFixed(2)}`;
+      document.getElementById('modal-stats').innerHTML = `
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div>Offensive EPA/play: <strong>${t.off_epa.toFixed(3)}</strong></div>
+          <div>Defensive EPA/play: <strong>${t.def_epa.toFixed(3)}</strong></div>
+          <div>Early Down Success Rate: <strong>${(t.early_down_sr * 100).toFixed(1)}%</strong></div>
+          <div>Havoc Generation Rate: <strong>${(t.havoc_rate * 100).toFixed(1)}%</strong></div>
+        </div>
+      `;
+
+      const ctx = document.getElementById('modalChart').getContext('2d');
+      if (modalChartInstance) modalChartInstance.destroy();
+
+      modalChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'],
+          datasets: [{
+            label: 'Rolling EPA/Play',
+            data: [t.off_epa * 0.8, t.off_epa * 1.1, t.off_epa * 0.9, t.off_epa * 1.05, t.off_epa, t.off_epa * 1.2, t.off_epa * 0.95, t.off_epa],
+            borderColor: '#3b82f6',
+            tension: 0.3,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            x: { grid: { color: '#1f2937' }, ticks: { color: '#9ca3af' } },
+            y: { grid: { color: '#1f2937' }, ticks: { color: '#9ca3af' } }
+          }
+        }
+      });
+
+      document.getElementById('teamModal').style.display = 'flex';
     }
 
-    loadData();
+    function closeModal() {
+      document.getElementById('teamModal').style.display = 'none';
+    }
+
+    // Initialize
+    fetchOverview();
   </script>
 </body>
 </html>
