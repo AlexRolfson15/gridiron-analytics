@@ -433,19 +433,54 @@ function populateWeekSelector(allGames) {
   const sel = document.getElementById('week-selector');
   if (!sel) return;
   const previousVal = sel.value;
-  const weeks = [...new Set(allGames.map(g => g.week_label || 'Week 15 (Army-Navy & Bowls)'))].sort((a, b) => {
-    const ka = getWeekOrderKey(a);
-    const kb = getWeekOrderKey(b);
-    if (ka[0] !== kb[0]) return ka[0] - kb[0];
-    if (ka[1] !== kb[1]) return ka[1] - kb[1];
-    return ka[2].localeCompare(kb[2]);
-  });
+
   sel.innerHTML = '<option value="ALL">All Available Weeks</option>';
-  weeks.forEach(w => sel.add(new Option(w, w)));
-  if (weeks.includes(previousVal)) {
-    sel.value = previousVal;
-  } else if (weeks.length > 0) {
-    sel.value = weeks[0];
+
+  if (currentLeague === 'nfl') {
+    // Offer full NFL regular season Weeks 1-18 + Postseason
+    for (let w = 1; w <= 18; w++) {
+      sel.add(new Option(`Week ${w}`, `Week ${w}`));
+    }
+    const postseason = ['Wild Card', 'Divisional Round', 'Conference Championships', 'Super Bowl'];
+    postseason.forEach(p => sel.add(new Option(p, p)));
+
+    // Add any custom week labels present in the backend dataset
+    allGames.forEach(g => {
+      const lbl = g.week_label || 'Week 14';
+      if (![...sel.options].some(o => o.value === lbl)) {
+        sel.add(new Option(lbl, lbl));
+      }
+    });
+
+    if (previousVal && [...sel.options].some(o => o.value === previousVal)) {
+      sel.value = previousVal;
+    } else {
+      // Default to Week 14
+      sel.value = 'Week 14';
+    }
+  } else {
+    // NCAAF Chronological Bowl & CFP sequence
+    const priority = {
+      "Week 15 (Army-Navy & Bowls)": 1,
+      "CFP First Round": 2,
+      "CFP Quarterfinals": 3,
+      "CFP Semifinals": 4,
+      "CFP National Championship": 5,
+    };
+    const ncaafWeeks = [...new Set(allGames.map(g => g.week_label || 'Week 15 (Army-Navy & Bowls)'))].sort((a, b) => {
+      const pa = priority[a] || 99;
+      const pb = priority[b] || 99;
+      if (pa !== pb) return pa - pb;
+      return a.localeCompare(b);
+    });
+
+    ncaafWeeks.forEach(w => sel.add(new Option(w, w)));
+
+    if (previousVal && ncaafWeeks.includes(previousVal)) {
+      sel.value = previousVal;
+    } else if (ncaafWeeks.length > 0) {
+      sel.value = ncaafWeeks[0];
+    }
   }
 }
 

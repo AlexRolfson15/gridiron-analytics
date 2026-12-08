@@ -615,37 +615,37 @@ def run_pipeline():
             )
         pred_rows = []
         for idx_m, s in enumerate(slates):
-        away_k = s['away']
-        home_k = s['home']
+        away_k = s.get('away') or s.get('away_team') or 'TBD'
+        home_k = s.get('home') or s.get('home_team') or 'TBD'
         team_key_map = {'nfl_WSH': 'nfl_WAS', 'nfl_JAC': 'nfl_JAX'}
-        def _norm_key(k):
+        def _norm_nfl_key(k):
             k = team_key_map.get(k, k)
             if k in latest:
                 return k
             aliases = {'nfl_LA': 'nfl_LAR', 'nfl_LAR': 'nfl_LA', 'nfl_WAS': 'nfl_WSH', 'nfl_WSH': 'nfl_WAS'}
             return aliases[k] if aliases.get(k) in latest else k
-        away_k = _norm_key(away_k)
-        home_k = _norm_key(home_k)
-            kickoff = s['kickoff_label']
-            vegas_sp = float(s['vegas_spread'])
-            week_lbl = s.get('week_label', 'Week 14')
-            game_id = s.get('game_id') or f'{league}_g{idx_m+1}'
-            home_info = latest.get(home_k, {'power_rating': 50.0, 'pace_sec_per_play': 27.5})
-            away_info = latest.get(away_k, {'power_rating': 50.0, 'pace_sec_per_play': 27.5})
-            sim = simulate_matchup(
-                home_info['power_rating'],
-                away_info['power_rating'],
-                home_info['pace_sec_per_play'],
-                away_info['pace_sec_per_play'],
-                vegas_sp,
-            )
-            pred_rows.append((
-                now_ts, league, game_id, week_lbl, kickoff, away_k, home_k,
-                sim['pred_away_score'], sim['pred_home_score'],
-                sim['model_spread'], vegas_sp, sim['spread_edge'],
-                sim['home_win_prob'], json.dumps(sim['margin_hist']),
-            ))
-        execute_values(
+        away_k = _norm_nfl_key(away_k)
+        home_k = _norm_nfl_key(home_k)
+        kickoff = s.get('kickoff_label', 'TBD')
+        vegas_sp = float(s.get('vegas_spread', 0.0))
+        week_lbl = s.get('week_label', 'Week 14')
+        game_id = s.get('game_id') or f'{league}_g{idx_m+1}'
+        home_info = latest.get(home_k, {'power_rating': 50.0, 'pace_sec_per_play': 27.5})
+        away_info = latest.get(away_k, {'power_rating': 50.0, 'pace_sec_per_play': 27.5})
+        sim = simulate_matchup(
+            home_info['power_rating'],
+            away_info['power_rating'],
+            home_info['pace_sec_per_play'],
+            away_info['pace_sec_per_play'],
+            vegas_sp,
+        )
+        pred_rows.append((
+            now_ts, league, str(game_id), week_lbl, kickoff, away_k, home_k,
+            sim['pred_away_score'], sim['pred_home_score'],
+            sim['model_spread'], vegas_sp, sim['spread_edge'],
+            sim['home_win_prob'], json.dumps(sim['margin_hist']),
+        ))
+    execute_values(
             cur,
             """INSERT INTO game_predictions (
                 as_of_timestamp, league, game_id, week_label, kickoff_label, away_team_key, home_team_key,
