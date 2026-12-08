@@ -120,7 +120,7 @@ p.game_id,
           )
         ORDER BY p.game_id ASC
         """,
-        (league, latest_ts),
+        (league, league),
     )
     games = cur.fetchall()
     cur.close()
