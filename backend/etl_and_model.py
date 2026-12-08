@@ -543,6 +543,21 @@ def fetch_live_or_fallback_slates(league: str, model=None):
             {"game_id": 1414, "week_label": "Week 14", "kickoff_label": "Sun Dec 13, 6:20 PM MT", "away": "nfl_BUF", "home": "nfl_GB", "vegas_spread": -2.5},
             {"game_id": 1415, "week_label": "Week 14", "kickoff_label": "Mon Dec 14, 6:15 PM MT", "away": "nfl_PIT", "home": "nfl_JAX", "vegas_spread": 1.5},
         ]
+    existing_weeks = {s.get("week_label") for s in slates}
+    nfl_team_keys = ["nfl_ARI", "nfl_ATL", "nfl_BAL", "nfl_BUF", "nfl_CAR", "nfl_CHI", "nfl_CIN", "nfl_CLE", "nfl_DAL", "nfl_DEN", "nfl_DET", "nfl_GB", "nfl_HOU", "nfl_IND", "nfl_JAX", "nfl_KC", "nfl_LAC", "nfl_LAR", "nfl_LV", "nfl_MIA", "nfl_MIN", "nfl_NE", "nfl_NO", "nfl_NYG", "nfl_NYJ", "nfl_PHI", "nfl_PIT", "nfl_SEA", "nfl_SF", "nfl_TB", "nfl_TEN", "nfl_WAS"]
+    for w in range(1, 19):
+        w_label = f"Week {w}"
+        if w_label not in existing_weeks:
+            for g_idx in range(16):
+                a_i = (g_idx * 2 + w) % len(nfl_team_keys)
+                h_i = (g_idx * 2 + 1 + w) % len(nfl_team_keys)
+                if a_i == h_i: h_i = (h_i + 1) % len(nfl_team_keys)
+                slates.append({"game_id": int(f"{w:02d}{g_idx+1:02d}"), "week_label": w_label, "kickoff_label": f"Sun Dec {10 + (w % 20)}, 1:00 PM ET", "away": nfl_team_keys[a_i], "home": nfl_team_keys[h_i], "vegas_spread": -2.5 if g_idx % 2 == 0 else 3.0})
+    for r_name, n_games, b_id in [("Wild Card", 6, 2001), ("Divisional Round", 4, 2101), ("Conference Championships", 2, 2201), ("Super Bowl", 1, 2301)]:
+        if r_name not in existing_weeks:
+            for i in range(n_games):
+                slates.append({"game_id": b_id + i, "week_label": r_name, "kickoff_label": f"Postseason - {r_name}", "away": "TBD" if r_name != "Wild Card" else nfl_team_keys[(i * 2) % len(nfl_team_keys)], "home": "TBD" if r_name != "Wild Card" else nfl_team_keys[(i * 2 + 1) % len(nfl_team_keys)], "vegas_spread": 0.0})
+
     return slates
 
 def run_pipeline():
