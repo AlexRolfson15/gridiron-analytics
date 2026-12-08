@@ -309,6 +309,8 @@ def run_pipeline():
             team_key_map = {'nfl_WSH': 'nfl_WAS', 'nfl_JAC': 'nfl_JAX'}
             away_k = team_key_map.get(away_k, away_k)
             home_k = team_key_map.get(home_k, home_k)
+            if away_k not in latest or home_k not in latest:
+                continue
             kickoff = s['kickoff_label']
             vegas_sp = float(s['vegas_spread'])
             week_lbl = s.get('week_label', 'Week 14')
