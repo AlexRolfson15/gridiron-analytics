@@ -519,8 +519,8 @@ function renderSchedule() {
       games.forEach(g => {
         const card = document.createElement('div');
         card.className = 'game-card';
-      const away = (!g.away_name && !g.away_team) || String(g.away || g.away_team || g.away_name).toUpperCase() === 'TBD' ? 'TBD' : (g.away_name || g.away_team);
-      const home = (!g.home_name && !g.home_team) || String(g.home || g.home_team || g.home_name).toUpperCase() === 'TBD' ? 'TBD' : (g.home_name || g.home_team);
+      const away = (!g.away_name && !g.away_team && !g.away) || String(g.away || g.away_team || g.away_name).toUpperCase() === 'TBD' ? 'TBD' : (g.away_name || g.away_team || String(g.away).replace(/^ncaaf_/, ''));
+      const home = (!g.home_name && !g.home_team && !g.home) || String(g.home || g.home_team || g.home_name).toUpperCase() === 'TBD' ? 'TBD' : (g.home_name || g.home_team || String(g.home).replace(/^ncaaf_/, ''));
         const winProb = g.home_win_prob ? (g.home_win_prob > 1 ? Number(g.home_win_prob) : Number(g.home_win_prob) * 100).toFixed(1) : '--';
         const spreadVal = g.model_spread !== undefined ? Number(g.model_spread) : (g.spread !== undefined ? Number(g.spread) : 0);
         const vegasVal = g.vegas_spread !== undefined ? Number(g.vegas_spread) : 0;
