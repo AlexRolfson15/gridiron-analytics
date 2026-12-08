@@ -1,3 +1,8 @@
+try:
+    from backend.etl_and_model import simulate_matchup
+except ImportError:
+    from etl_and_model import simulate_matchup
+from pydantic import BaseModel
 import os
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -110,4 +115,62 @@ def get_overview(league: str = Query("nfl", pattern="^(nfl|ncaaf)$")):
         "as_of_timestamp": latest_ts.isoformat(),
         "ratings": ratings,
         "games": games,
+    }
+
+
+class SimRequest(BaseModel):
+    away_team: str
+    home_team: str
+    league: str = "nfl"
+    vegas_spread: float = 0.0
+
+@app.post("/api/simulate-custom")
+def simulate_custom_matchup(req: SimRequest):
+    league = req.league.lower()
+    conn = get_conn()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    
+    cur.execute(
+        """
+        SELECT DISTINCT ON (t.name) 
+               t.name, s.power_rating, s.pace_sec_per_play
+        FROM team_ratings_snapshots s
+        JOIN teams t ON s.team_key = t.team_key
+        WHERE s.league = %s AND (t.name = %s OR t.name = %s)
+        ORDER BY t.name, s.as_of_timestamp DESC
+        """,
+        (league, req.away_team, req.home_team)
+    )
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    
+    team_map = {r["name"]: r for r in rows}
+    away_info = team_map.get(req.away_team)
+    home_info = team_map.get(req.home_team)
+    
+    # Defaults if not found
+    away_rating = float(away_info["power_rating"]) if away_info else 50.0
+    home_rating = float(home_info["power_rating"]) if home_info else 50.0
+    away_pace = float(away_info["pace_sec_per_play"]) if away_info and away_info.get("pace_sec_per_play") else 27.0
+    home_pace = float(home_info["pace_sec_per_play"]) if home_info and home_info.get("pace_sec_per_play") else 27.0
+    
+    res = simulate_matchup(
+        home_rating=home_rating,
+        away_rating=away_rating,
+        home_pace=home_pace,
+        away_pace=away_pace,
+        vegas_spread=req.vegas_spread,
+        n_sims=10000
+    )
+    
+    return {
+        "away_team": req.away_team,
+        "home_team": req.home_team,
+        "proj_away": res["pred_away_score"],
+        "proj_home": res["pred_home_score"],
+        "spread": res["model_spread"],
+        "spread_edge": res["spread_edge"],
+        "home_win_prob": res["home_win_prob"] / 100.0 if res["home_win_prob"] > 1 else res["home_win_prob"],
+        "margin_distribution": res.get("margin_hist_json") or res.get("hist") or []
     }
