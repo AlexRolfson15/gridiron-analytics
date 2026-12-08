@@ -614,7 +614,7 @@ def run_pipeline():
                 )
             )
         pred_rows = []
-        for idx_m, s in enumerate(slates):
+    for idx_m, s in enumerate(slates):
         away_k = s.get('away') or s.get('away_team') or 'TBD'
         home_k = s.get('home') or s.get('home_team') or 'TBD'
         team_key_map = {'nfl_WSH': 'nfl_WAS', 'nfl_JAC': 'nfl_JAX'}
