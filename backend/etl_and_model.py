@@ -645,28 +645,61 @@ def run_pipeline():
             sim['model_spread'], vegas_sp, sim['spread_edge'],
             sim['home_win_prob'], json.dumps(sim['margin_hist']),
         ))
-    execute_values(
-            cur,
-            """INSERT INTO game_predictions (
-                as_of_timestamp, league, game_id, week_label, kickoff_label, away_team_key, home_team_key,
-                pred_away_score, pred_home_score, model_spread, vegas_spread, spread_edge,
-                home_win_prob, margin_hist_json
-            ) VALUES %s ON CONFLICT (as_of_timestamp, league, game_id) DO UPDATE SET
-                week_label = EXCLUDED.week_label,
-                kickoff_label = EXCLUDED.kickoff_label,
-                away_team_key = EXCLUDED.away_team_key,
-                home_team_key = EXCLUDED.home_team_key,
-                pred_away_score = EXCLUDED.pred_away_score,
-                pred_home_score = EXCLUDED.pred_home_score,
-                model_spread = EXCLUDED.model_spread,
-                vegas_spread = EXCLUDED.vegas_spread,
-                spread_edge = EXCLUDED.spread_edge,
-                home_win_prob = EXCLUDED.home_win_prob,
-                margin_hist_json = EXCLUDED.margin_hist_json""",
-            pred_rows,
-            template="(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb)",
-        )
 
+    # Map common key variants to match seed data
+    key_aliases = {
+        'ncaaf_WISC': 'ncaaf_WIS',
+        'nfl_WSH': 'nfl_WAS',
+        'nfl_JAC': 'nfl_JAX',
+        'nfl_LA': 'nfl_LAR',
+    }
+
+    # Ensure all referenced teams exist in teams table to prevent foreign key errors
+    unique_teams = set()
+    for row in pred_rows:
+        unique_teams.add(row[5]) # away_team_key
+        unique_teams.add(row[6]) # home_team_key
+
+    team_insert_rows = []
+    for t_key in unique_teams:
+        clean_name = t_key.replace("ncaaf_", "").replace("nfl_", "")
+        team_insert_rows.append((
+            t_key,
+            league,
+            clean_name,
+            "FBS" if league == "ncaaf" else "NFL",
+            "#4B5563",
+            "#9CA3AF"
+        ))
+
+    execute_values(
+        cur,
+        """INSERT INTO teams (team_key, league, name, conference, primary_color, secondary_color)
+           VALUES %s ON CONFLICT (team_key) DO NOTHING""",
+        team_insert_rows
+    )
+
+    execute_values(
+        cur,
+        """INSERT INTO game_predictions (
+            as_of_timestamp, league, game_id, week_label, kickoff_label, away_team_key, home_team_key,
+            pred_away_score, pred_home_score, model_spread, vegas_spread, spread_edge,
+            home_win_prob, margin_hist_json
+        ) VALUES %s ON CONFLICT (as_of_timestamp, league, game_id) DO UPDATE SET
+            week_label = EXCLUDED.week_label,
+            kickoff_label = EXCLUDED.kickoff_label,
+            away_team_key = EXCLUDED.away_team_key,
+            home_team_key = EXCLUDED.home_team_key,
+            pred_away_score = EXCLUDED.pred_away_score,
+            pred_home_score = EXCLUDED.pred_home_score,
+            model_spread = EXCLUDED.model_spread,
+            vegas_spread = EXCLUDED.vegas_spread,
+            spread_edge = EXCLUDED.spread_edge,
+            home_win_prob = EXCLUDED.home_win_prob,
+            margin_hist_json = EXCLUDED.margin_hist_json""",
+        pred_rows,
+        template="(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb)",
+    )
     conn.commit()
     cur.close()
     conn.close()
