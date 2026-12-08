@@ -245,8 +245,8 @@
       <p id="snapshot-meta">Connecting to analytics engine...</p>
     </div>
     <div class="controls">
-      <button class="btn active" id="btn-nfl" onclick="setLeague('NFL')">NFL</button>
-      <button class="btn" id="btn-ncaaf" onclick="setLeague('NCAAF')">NCAAF</button>
+      <button class="btn active" id="btn-nfl" onclick="setLeague('nfl')">NFL</button>
+      <button class="btn" id="btn-ncaaf" onclick="setLeague('ncaaf')">NCAAF</button>
       <button class="btn" onclick="fetchOverview()">Refresh</button>
     </div>
   </div>
@@ -345,7 +345,7 @@
 
   <script>
     const API_BASE = "https://gridiron-analytics.onrender.com";
-    let currentLeague = "NFL";
+    let currentLeague = "nfl";
     let rawData = null;
     let simChartInstance = null;
     let modalChartInstance = null;
@@ -362,8 +362,8 @@
 
     function setLeague(league) {
       currentLeague = league;
-      document.getElementById('btn-nfl').classList.toggle('active', league === 'NFL');
-      document.getElementById('btn-ncaaf').classList.toggle('active', league === 'NCAAF');
+      document.getElementById('btn-nfl').classList.toggle('active', league === 'nfl');
+      document.getElementById('btn-ncaaf').classList.toggle('active', league === 'ncaaf');
       fetchOverview();
     }
 
@@ -375,7 +375,7 @@
         rawData = await res.json();
         
         document.getElementById('snapshot-meta').innerText = 
-          `League: ${currentLeague} • Updated: ${new Date(rawData.snapshot_time).toLocaleDateString()}`;
+          `League: ${currentLeague.toUpperCase()} • Updated: ${new Date(rawData.snapshot_time).toLocaleDateString()}`;
         
         renderRankings();
         populateSimSelectors();
@@ -460,7 +460,7 @@
       const res = await fetch(`${API_BASE}/api/simulate-custom`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ away_team: away, home_team: home, league: currentLeague })
+        body: JSON.stringify({ away_team: away, home_team: home, league: currentLeague.toLowerCase() })
       });
       const data = await res.json();
 
