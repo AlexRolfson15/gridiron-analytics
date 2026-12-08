@@ -69,7 +69,7 @@ def get_overview(league: str = Query("nfl", pattern="^(nfl|ncaaf)$"), week: str 
         WHERE s.league = %s AND s.as_of_timestamp = %s
         ORDER BY s.rank ASC
         """,
-        (league, latest_ts),
+        (league, league),
     )
     ratings = cur.fetchall()
 
@@ -112,7 +112,12 @@ p.game_id,
         FROM game_predictions p
         LEFT JOIN teams ta ON (p.away_team_key = ta.team_key OR REPLACE(REPLACE(p.away_team_key, 'nfl_', ''), 'ncaaf_', '') = ta.team_key)
         LEFT JOIN teams th ON (p.home_team_key = th.team_key OR REPLACE(REPLACE(p.home_team_key, 'nfl_', ''), 'ncaaf_', '') = th.team_key)
-        WHERE p.league = %s AND p.as_of_timestamp = %s
+        WHERE p.league = %s
+          AND p.as_of_timestamp = (
+              SELECT MAX(as_of_timestamp)
+              FROM game_predictions
+              WHERE league = %s
+          )
         ORDER BY p.game_id ASC
         """,
         (league, latest_ts),
