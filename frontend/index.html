@@ -411,42 +411,110 @@
       });
     }
 
-    function populateWeekSelector(allGames) {
-      const sel = document.getElementById('week-selector');
-      if (!sel) return;
-      const previousVal = sel.value;
-      const weeks = [...new Set(allGames.map(g => g.week_label || 'Week 14'))];
-      sel.innerHTML = '<option value="ALL">All Available Weeks</option>';
-      weeks.forEach(w => sel.add(new Option(w, w)));
-      if (weeks.includes(previousVal)) {
-        sel.value = previousVal;
-      } else if (weeks.length > 0) {
-        sel.value = weeks[0];
-      }
-    }
+const WEEK_ORDER = {
+  "Week 15 (Army-Navy & Bowls)": 1,
+  "CFP First Round": 2,
+  "CFP Quarterfinals": 3,
+  "CFP Semifinals": 4,
+};
 
-    function renderSchedule() {
-      const container = document.getElementById('schedule-container');
-      container.innerHTML = '';
-      const allGames = (rawData && (rawData.games || rawData.matchups || rawData.schedule)) || [];
-      if (!allGames || allGames.length === 0) {
-        container.innerHTML = '<div class="loading-notice">No games scheduled for this slate.</div>';
-        return;
-      }
+function getWeekOrderKey(label) {
+  if (Object.prototype.hasOwnProperty.call(WEEK_ORDER, label)) {
+    return [0, WEEK_ORDER[label], label];
+  }
+  const match = String(label).match(/Week\s*(\d+)/i);
+  if (match) {
+    return [0, 100 + parseInt(match[1], 10), label];
+  }
+  return [1, 500, String(label)];
+}
 
-      populateWeekSelector(allGames);
-      const selectedWeek = document.getElementById('week-selector')?.value || 'ALL';
-      const games = selectedWeek === 'ALL'
-        ? allGames
-        : allGames.filter(g => (g.week_label || 'Week 14') === selectedWeek);
+function populateWeekSelector(allGames) {
+  const sel = document.getElementById('week-selector');
+  if (!sel) return;
+  const previousVal = sel.value;
+  const weeks = [...new Set(allGames.map(g => g.week_label || 'Week 15 (Army-Navy & Bowls)'))].sort((a, b) => {
+    const ka = getWeekOrderKey(a);
+    const kb = getWeekOrderKey(b);
+    if (ka[0] !== kb[0]) return ka[0] - kb[0];
+    if (ka[1] !== kb[1]) return ka[1] - kb[1];
+    return ka[2].localeCompare(kb[2]);
+  });
+  sel.innerHTML = '<option value="ALL">All Available Weeks</option>';
+  weeks.forEach(w => sel.add(new Option(w, w)));
+  if (weeks.includes(previousVal)) {
+    sel.value = previousVal;
+  } else if (weeks.length > 0) {
+    sel.value = weeks[0];
+  }
+}
 
-      document.getElementById('schedule-week-title').innerText =
-        `${currentLeague.toUpperCase()} • ${selectedWeek === 'ALL' ? 'All Weeks' : selectedWeek} (${games.length} Games)`;
+function buildRatingLookup() {
+  const lookup = new Map();
+  const ratings = (rawData && Array.isArray(rawData.ratings)) ? rawData.ratings : [];
+  ratings.forEach((item, idx) => {
+    const rating = Number(item.power_rating ?? 0);
+    const rank = Number(item.rank ?? (idx + 1));
+    if (item.team_key) lookup.set(item.team_key, { rating, rank });
+    if (item.name) lookup.set(item.name, { rating, rank });
+  });
+  return lookup;
+}
 
-      if (games.length === 0) {
-        container.innerHTML = '<div class="loading-notice">No games scheduled for this week.</div>';
-        return;
-      }
+function getGameSortMetrics(g, lookup) {
+  const awayKey = g.away_team || g.away;
+  const homeKey = g.home_team || g.home;
+  const awayName = g.away_name || awayKey;
+  const homeName = g.home_name || homeKey;
+
+  const awayMeta = lookup.get(awayKey) || lookup.get(awayName) || { rating: 0, rank: 999 };
+  const homeMeta = lookup.get(homeKey) || lookup.get(homeName) || { rating: 0, rank: 999 };
+
+  const awayRank = Number(g.away_rank ?? awayMeta.rank ?? 999);
+  const homeRank = Number(g.home_rank ?? homeMeta.rank ?? 999);
+
+  return {
+    bestRank: Math.min(awayRank, homeRank),
+    combinedRank: awayRank + homeRank,
+    topRating: Math.max(awayMeta.rating, homeMeta.rating),
+    avgRating: (awayMeta.rating + homeMeta.rating) / 2,
+  };
+}
+
+function renderSchedule() {
+  const container = document.getElementById('schedule-container');
+  container.innerHTML = '';
+  const allGames = ((rawData && (rawData.games || rawData.matchups || rawData.schedule)) || [])
+    .filter(g => !/national championship/i.test(String(g.week_label || '') + ' ' + String(g.bowl_name || g.game_label || '')));
+
+  if (!allGames || allGames.length === 0) {
+    container.innerHTML = '<div class="loading-notice">No games scheduled for this slate.</div>';
+    return;
+  }
+
+  populateWeekSelector(allGames);
+  const selectedWeek = document.getElementById('week-selector')?.value || 'ALL';
+  const filtered = selectedWeek === 'ALL'
+    ? allGames.slice()
+    : allGames.filter(g => (g.week_label || 'Week 15 (Army-Navy & Bowls)') === selectedWeek);
+
+  const lookup = buildRatingLookup();
+  const games = filtered.sort((a, b) => {
+    const ma = getGameSortMetrics(a, lookup);
+    const mb = getGameSortMetrics(b, lookup);
+    if (ma.bestRank !== mb.bestRank) return ma.bestRank - mb.bestRank;
+    if (ma.combinedRank !== mb.combinedRank) return ma.combinedRank - mb.combinedRank;
+    if (mb.topRating !== ma.topRating) return mb.topRating - ma.topRating;
+    return mb.avgRating - ma.avgRating;
+  });
+
+  document.getElementById('schedule-week-title').innerText =
+    `${currentLeague.toUpperCase()} • ${selectedWeek === 'ALL' ? 'All Weeks' : selectedWeek} (${games.length} Games)`;
+
+  if (games.length === 0) {
+    container.innerHTML = '<div class="loading-notice">No games scheduled for this week.</div>';
+    return;
+  }
 
       games.forEach(g => {
         const card = document.createElement('div');

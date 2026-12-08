@@ -219,6 +219,32 @@ def compute_composite_power_rating(
         base += conf_adj * 1.35
     return round(base, 3)
 
+def compute_ncaaf_power_score(
+    off_epa: float,
+    def_epa: float,
+    ed_sr: int,
+    rz_td: int,
+    havoc: int,
+    conf_adj: float,
+    rolling_series=None,
+) -> float:
+    """Dedicated NCAAF power score independent of the NFL formula and without rank hardcoding."""
+    net_epa = off_epa - def_epa
+    epa_component = net_epa * 60.0
+    situational = (
+        0.035 * (ed_sr - 45)
+        + 0.020 * (rz_td - 55)
+        + 0.025 * (havoc - 14)
+    )
+    trend_adj = 0.0
+    if isinstance(rolling_series, (list, tuple)) and len(rolling_series) >= 2:
+        recent_delta = float(rolling_series[-1]) - float(rolling_series[-2])
+        trend_adj = max(-2.5, min(2.5, recent_delta * 25.0))
+
+    raw_score = 52.0 + epa_component + situational + (conf_adj * 1.4) + trend_adj
+    return round(max(25.0, min(99.0, raw_score)), 2)
+
+
 
 def simulate_matchup(
     home_rating: float,
