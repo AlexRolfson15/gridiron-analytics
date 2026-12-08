@@ -307,7 +307,9 @@ def build_seed_datasets():
         ("nfl_IND", "Indianapolis Colts", "AFC South", "#002C5F", "#A2AAAD", -0.08, 0.07, 40, 49, 13, 25, 9, 31, 27.3, [-0.11, -0.13, -0.15, -0.14, -0.17, -0.16]),
         ("nfl_LAC", "Los Angeles Chargers", "AFC West", "#0080C6", "#FFC20E", -0.10, 0.08, 39, 48, 12, 24, 9, 29, 27.5, [-0.14, -0.15, -0.17, -0.18, -0.20, -0.19]),
     ]
-    ncaaf_teams = [
+    ncaaf_teams = list(ALL_FBS_TEAMS) if "ALL_FBS_TEAMS" in globals() else []
+    existing_keys = {t[0] for t in ncaaf_teams if isinstance(t, (list, tuple)) and len(t) > 0}
+    for extra in (
         ("ncaaf_UGA", "Georgia", "SEC", "#BA0C2F", "#000000", 0.21, -0.06, 55, 68, 21, 37, 6, 42, 26.4, [0.18, 0.21, 0.24, 0.25, 0.26, 0.27]),
         ("ncaaf_UTAH", "Utah", "Big 12", "#CC0000", "#FFFFFF", 0.20, -0.05, 56, 66, 19, 36, 6, 40, 26.8, [0.16, 0.19, 0.22, 0.23, 0.25, 0.25]),
         ("ncaaf_ND", "Notre Dame", "Independent", "#0C2340", "#C99700", 0.19, -0.04, 54, 65, 18, 35, 6, 39, 27.0, [0.15, 0.17, 0.20, 0.22, 0.23, 0.23]),
@@ -333,7 +335,10 @@ def build_seed_datasets():
         ("ncaaf_AUB", "Auburn", "SEC", "#0C2340", "#E87722", 0.10, -0.02, 48, 57, 17, 32, 8, 36, 26.9, [0.04, 0.05, 0.07, 0.09, 0.10, 0.10]),
         ("ncaaf_MISS", "Ole Miss", "SEC", "#14213D", "#CE1126", 0.11, 0.00, 49, 58, 15, 29, 7, 34, 25.7, [0.05, 0.06, 0.08, 0.09, 0.10, 0.10]),
         ("ncaaf_UNM", "New Mexico", "Mountain West", "#BA0C2F", "#000000", 0.11, 0.00, 49, 58, 15, 30, 7, 34, 26.4, [0.04, 0.06, 0.07, 0.09, 0.09, 0.10]),
-    ]
+    ):
+        if extra[0] not in existing_keys:
+            ncaaf_teams.append(extra)
+            existing_keys.add(extra[0])
     return {"nfl": nfl_teams, "ncaaf": ncaaf_teams}
 
 
