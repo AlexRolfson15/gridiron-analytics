@@ -1,3 +1,160 @@
+
+ALL_FBS_TEAMS = [
+    # Big 12
+    ("ncaaf_BYU", "BYU Cougars", "Big 12", "#002E5D", "#FFFFFF", 0.16, -0.06, 48, 68, 18, 33, 7, 36, 26.8, [0.08, 0.14, 0.12, 0.21]),
+    ("ncaaf_UTAH", "Utah Utes", "Big 12", "#CC0000", "#FFFFFF", 0.13, -0.07, 47, 65, 19, 35, 8, 38, 27.2, [0.05, 0.10, 0.14, 0.11]),
+    ("ncaaf_TTU", "Texas Tech Red Raiders", "Big 12", "#CC0000", "#000000", 0.18, 0.02, 50, 71, 15, 30, 6, 31, 24.5, [0.12, 0.16, 0.19, 0.20]),
+    ("ncaaf_COL", "Colorado Buffaloes", "Big 12", "#CFB87C", "#000000", 0.15, 0.01, 46, 64, 16, 29, 7, 34, 25.4, [0.10, 0.11, 0.17, 0.16]),
+    ("ncaaf_ASU", "Arizona State Sun Devils", "Big 12", "#8C1D40", "#FFC627", 0.14, -0.02, 45, 63, 17, 31, 7, 33, 26.5, [0.09, 0.12, 0.15, 0.14]),
+    ("ncaaf_ARIZ", "Arizona Wildcats", "Big 12", "#CC0033", "#003366", 0.10, 0.04, 44, 60, 15, 29, 6, 30, 26.0, [0.06, 0.08, 0.10, 0.09]),
+    ("ncaaf_ISU", "Iowa State Cyclones", "Big 12", "#C8102E", "#F1BE48", 0.12, -0.05, 46, 62, 18, 34, 7, 35, 27.8, [0.08, 0.11, 0.13, 0.12]),
+    ("ncaaf_KSU", "Kansas State Wildcats", "Big 12", "#512888", "#D1D5DB", 0.13, -0.03, 47, 66, 17, 32, 7, 36, 27.1, [0.11, 0.12, 0.14, 0.13]),
+    ("ncaaf_KU", "Kansas Jayhawks", "Big 12", "#0051BA", "#E8000D", 0.08, 0.03, 44, 59, 15, 28, 6, 29, 26.2, [0.04, 0.07, 0.09, 0.08]),
+    ("ncaaf_BAY", "Baylor Bears", "Big 12", "#154734", "#FFB81C", 0.09, 0.02, 43, 61, 16, 30, 6, 32, 26.7, [0.05, 0.08, 0.10, 0.09]),
+    ("ncaaf_TCU", "TCU Horned Frogs", "Big 12", "#4D1979", "#A3A9AC", 0.11, 0.02, 45, 62, 16, 31, 6, 33, 25.9, [0.07, 0.10, 0.12, 0.11]),
+    ("ncaaf_OKST", "Oklahoma State Cowboys", "Big 12", "#FF7300", "#000000", 0.06, 0.06, 42, 57, 14, 27, 5, 28, 25.8, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_HOU", "Houston Cougars", "Big 12", "#C8102E", "#FFFFFF", 0.05, 0.01, 41, 55, 16, 30, 6, 31, 27.5, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_CIN", "Cincinnati Bearcats", "Big 12", "#E00122", "#000000", 0.07, 0.02, 43, 58, 15, 29, 6, 30, 26.9, [0.04, 0.06, 0.08, 0.07]),
+    ("ncaaf_UCF", "UCF Knights", "Big 12", "#BA9B37", "#000000", 0.09, 0.03, 44, 60, 15, 30, 6, 32, 25.6, [0.06, 0.08, 0.10, 0.09]),
+    ("ncaaf_WVU", "West Virginia Mountaineers", "Big 12", "#002855", "#EAAA00", 0.08, 0.04, 43, 59, 14, 28, 5, 29, 27.0, [0.05, 0.07, 0.09, 0.08]),
+
+    # Big Ten
+    ("ncaaf_ORE", "Oregon Ducks", "Big Ten", "#154733", "#FEE123", 0.24, -0.09, 53, 76, 20, 37, 8, 41, 25.1, [0.18, 0.22, 0.25, 0.24]),
+    ("ncaaf_PSU", "Penn State Nittany Lions", "Big Ten", "#041E42", "#FFFFFF", 0.19, -0.11, 49, 70, 21, 39, 9, 44, 26.4, [0.14, 0.17, 0.20, 0.19]),
+    ("ncaaf_IND", "Indiana Hoosiers", "Big Ten", "#990000", "#EEEDEB", 0.21, -0.08, 51, 74, 19, 36, 8, 39, 25.7, [0.16, 0.19, 0.22, 0.21]),
+    ("ncaaf_OSU", "Ohio State Buckeyes", "Big Ten", "#BB0000", "#666666", 0.22, -0.12, 52, 75, 22, 40, 9, 45, 26.1, [0.17, 0.21, 0.23, 0.22]),
+    ("ncaaf_MICH", "Michigan Wolverines", "Big Ten", "#00274C", "#FFCB05", 0.08, -0.07, 44, 58, 18, 35, 7, 37, 28.5, [0.05, 0.08, 0.09, 0.08]),
+    ("ncaaf_IOWA", "Iowa Hawkeyes", "Big Ten", "#000000", "#FFE100", 0.06, -0.10, 42, 56, 19, 37, 8, 40, 28.9, [0.03, 0.06, 0.07, 0.06]),
+    ("ncaaf_USC", "USC Trojans", "Big Ten", "#990000", "#FFC72C", 0.14, 0.01, 46, 65, 16, 30, 6, 32, 25.3, [0.09, 0.12, 0.15, 0.14]),
+    ("ncaaf_WASH", "Washington Huskies", "Big Ten", "#4B2E83", "#B7A57A", 0.11, -0.02, 45, 62, 17, 32, 7, 34, 26.5, [0.07, 0.10, 0.12, 0.11]),
+    ("ncaaf_UCLA", "UCLA Bruins", "Big Ten", "#2D68C4", "#F2A900", 0.10, 0.00, 44, 61, 16, 31, 6, 33, 26.8, [0.06, 0.09, 0.11, 0.10]),
+    ("ncaaf_ILL", "Illinois Fighting Illini", "Big Ten", "#13294B", "#E84A27", 0.11, -0.04, 45, 63, 18, 33, 7, 35, 27.6, [0.08, 0.10, 0.12, 0.11]),
+    ("ncaaf_NEB", "Nebraska Cornhuskers", "Big Ten", "#E41C38", "#FDF2D9", 0.09, -0.04, 44, 60, 18, 34, 7, 36, 27.3, [0.05, 0.08, 0.10, 0.09]),
+    ("ncaaf_MINN", "Minnesota Golden Gophers", "Big Ten", "#7A0019", "#FFCC33", 0.09, -0.03, 44, 60, 17, 32, 7, 34, 28.2, [0.06, 0.08, 0.10, 0.09]),
+    ("ncaaf_WIS", "Wisconsin Badgers", "Big Ten", "#C5050C", "#FFFFFF", 0.07, -0.02, 43, 58, 17, 32, 6, 33, 27.9, [0.04, 0.06, 0.08, 0.07]),
+    ("ncaaf_MSU", "Michigan State Spartans", "Big Ten", "#18453B", "#FFFFFF", 0.06, 0.01, 42, 57, 16, 30, 6, 31, 26.9, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_RUT", "Rutgers Scarlet Knights", "Big Ten", "#CC0033", "#FFFFFF", 0.07, -0.01, 43, 58, 17, 31, 6, 32, 28.0, [0.04, 0.06, 0.08, 0.07]),
+    ("ncaaf_MD", "Maryland Terrapins", "Big Ten", "#E03A3E", "#FFD520", 0.08, 0.03, 44, 59, 15, 29, 6, 30, 25.8, [0.05, 0.07, 0.09, 0.08]),
+    ("ncaaf_NW", "Northwestern Wildcats", "Big Ten", "#4E2A84", "#FFFFFF", 0.02, -0.02, 39, 52, 17, 32, 6, 33, 28.6, [0.00, 0.02, 0.03, 0.02]),
+    ("ncaaf_PUR", "Purdue Boilermakers", "Big Ten", "#CEB888", "#000000", -0.02, 0.08, 38, 50, 13, 25, 4, 26, 26.4, [-0.04, -0.02, -0.01, -0.02]),
+
+    # SEC
+    ("ncaaf_TEX", "Texas Longhorns", "SEC", "#BF5700", "#FFFFFF", 0.23, -0.10, 52, 75, 21, 39, 9, 43, 25.9, [0.17, 0.21, 0.24, 0.23]),
+    ("ncaaf_UGA", "Georgia Bulldogs", "SEC", "#BA0C2F", "#000000", 0.22, -0.11, 51, 74, 21, 39, 9, 44, 26.6, [0.16, 0.20, 0.23, 0.22]),
+    ("ncaaf_TENN", "Tennessee Volunteers", "SEC", "#FF8200", "#FFFFFF", 0.20, -0.09, 50, 72, 20, 38, 8, 42, 23.9, [0.15, 0.18, 0.21, 0.20]),
+    ("ncaaf_BAMA", "Alabama Crimson Tide", "SEC", "#9E1B32", "#828A8F", 0.19, -0.07, 49, 71, 19, 36, 8, 40, 25.8, [0.14, 0.17, 0.20, 0.19]),
+    ("ncaaf_MISS", "Ole Miss Rebels", "SEC", "#CE1126", "#14213D", 0.21, -0.05, 51, 73, 18, 35, 8, 38, 23.5, [0.16, 0.19, 0.22, 0.21]),
+    ("ncaaf_TAMU", "Texas A&M Aggies", "SEC", "#500000", "#FFFFFF", 0.16, -0.07, 48, 68, 19, 36, 8, 39, 26.9, [0.11, 0.14, 0.17, 0.16]),
+    ("ncaaf_LSU", "LSU Tigers", "SEC", "#461D7C", "#FDD023", 0.15, -0.04, 47, 66, 18, 34, 7, 36, 26.1, [0.10, 0.13, 0.16, 0.15]),
+    ("ncaaf_SCAR", "South Carolina Gamecocks", "SEC", "#73000A", "#000000", 0.14, -0.08, 46, 64, 20, 38, 9, 43, 27.0, [0.09, 0.12, 0.15, 0.14]),
+    ("ncaaf_MIZZ", "Missouri Tigers", "SEC", "#F1B82D", "#000000", 0.13, -0.05, 46, 64, 18, 34, 7, 36, 27.4, [0.08, 0.11, 0.14, 0.13]),
+    ("ncaaf_OU", "Oklahoma Sooners", "SEC", "#841617", "#FDF9D8", 0.08, -0.06, 43, 58, 19, 36, 8, 40, 26.8, [0.05, 0.08, 0.09, 0.08]),
+    ("ncaaf_FLA", "Florida Gators", "SEC", "#0021A5", "#FA4616", 0.11, 0.00, 45, 62, 16, 31, 6, 33, 26.5, [0.07, 0.10, 0.12, 0.11]),
+    ("ncaaf_ARK", "Arkansas Razorbacks", "SEC", "#9D2235", "#FFFFFF", 0.10, 0.01, 44, 61, 16, 30, 6, 32, 25.7, [0.06, 0.09, 0.11, 0.10]),
+    ("ncaaf_VANDY", "Vanderbilt Commodores", "SEC", "#866D4B", "#000000", 0.10, -0.02, 44, 61, 17, 33, 7, 35, 28.1, [0.06, 0.09, 0.11, 0.10]),
+    ("ncaaf_UK", "Kentucky Wildcats", "SEC", "#0033A0", "#FFFFFF", 0.05, -0.05, 41, 55, 18, 35, 7, 37, 28.7, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_AUB", "Auburn Tigers", "SEC", "#0C2340", "#E87722", 0.08, -0.02, 43, 59, 17, 33, 7, 35, 26.3, [0.05, 0.07, 0.09, 0.08]),
+    ("ncaaf_MSST", "Mississippi State Bulldogs", "SEC", "#660000", "#FFFFFF", 0.02, 0.08, 40, 53, 13, 26, 5, 27, 25.0, [-0.01, 0.01, 0.03, 0.02]),
+
+    # ACC & Notre Dame
+    ("ncaaf_MIA", "Miami Hurricanes", "ACC", "#F47321", "#005030", 0.22, -0.03, 52, 75, 17, 33, 7, 36, 25.5, [0.17, 0.21, 0.23, 0.22]),
+    ("ncaaf_CLEM", "Clemson Tigers", "ACC", "#F56600", "#522D80", 0.17, -0.07, 49, 70, 19, 36, 8, 40, 25.2, [0.12, 0.15, 0.18, 0.17]),
+    ("ncaaf_SMU", "SMU Mustangs", "ACC", "#CC0000", "#003366", 0.19, -0.05, 50, 72, 18, 35, 8, 38, 24.8, [0.14, 0.17, 0.20, 0.19]),
+    ("ncaaf_ND", "Notre Dame Fighting Irish", "Independent", "#0C2340", "#C99700", 0.19, -0.13, 50, 71, 22, 41, 9, 46, 26.7, [0.14, 0.18, 0.20, 0.19]),
+    ("ncaaf_LOU", "Louisville Cardinals", "ACC", "#AD0000", "#000000", 0.14, -0.02, 47, 66, 17, 32, 7, 34, 25.9, [0.09, 0.12, 0.15, 0.14]),
+    ("ncaaf_PITT", "Pittsburgh Panthers", "ACC", "#003594", "#FFB81C", 0.12, 0.00, 45, 63, 16, 31, 6, 33, 24.7, [0.07, 0.10, 0.12, 0.11]),
+    ("ncaaf_GT", "Georgia Tech Yellow Jackets", "ACC", "#B3A369", "#003057", 0.12, 0.00, 45, 63, 16, 30, 6, 32, 27.3, [0.07, 0.10, 0.13, 0.12]),
+    ("ncaaf_SYR", "Syracuse Orange", "ACC", "#D44500", "#202A44", 0.11, 0.03, 45, 62, 15, 29, 6, 30, 24.2, [0.07, 0.09, 0.12, 0.11]),
+    ("ncaaf_DUKE", "Duke Blue Devils", "ACC", "#003087", "#FFFFFF", 0.06, -0.05, 42, 57, 18, 35, 7, 37, 26.5, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_NCST", "NC State Wolfpack", "ACC", "#CC0000", "#000000", 0.07, 0.01, 43, 58, 16, 30, 6, 32, 27.2, [0.04, 0.06, 0.08, 0.07]),
+    ("ncaaf_UNC", "North Carolina Tar Heels", "ACC", "#7BAFD4", "#FFFFFF", 0.08, 0.04, 44, 59, 15, 28, 5, 29, 25.4, [0.05, 0.07, 0.09, 0.08]),
+    ("ncaaf_BC", "Boston College Eagles", "ACC", "#8B1F41", "#EEB111", 0.05, 0.02, 42, 56, 16, 30, 6, 31, 27.8, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_VT", "Virginia Tech Hokies", "ACC", "#630031", "#CF4420", 0.08, -0.01, 44, 60, 17, 32, 7, 34, 26.8, [0.05, 0.07, 0.09, 0.08]),
+    ("ncaaf_UVA", "Virginia Cavaliers", "ACC", "#232D4B", "#F84C1E", 0.05, 0.03, 42, 56, 15, 29, 5, 30, 26.9, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_CAL", "California Golden Bears", "ACC", "#003262", "#FDB515", 0.07, -0.04, 43, 58, 18, 35, 7, 37, 27.0, [0.04, 0.06, 0.08, 0.07]),
+    ("ncaaf_STAN", "Stanford Cardinal", "ACC", "#8C1515", "#FFFFFF", 0.01, 0.07, 39, 52, 14, 26, 5, 28, 27.5, [-0.01, 0.01, 0.02, 0.01]),
+    ("ncaaf_WAKE", "Wake Forest Demon Deacons", "ACC", "#9E7E38", "#000000", 0.04, 0.05, 41, 54, 15, 28, 5, 29, 26.3, [0.01, 0.03, 0.05, 0.04]),
+    ("ncaaf_FSU", "Florida State Seminoles", "ACC", "#782F40", "#CEB888", 0.00, 0.04, 38, 51, 15, 29, 5, 30, 27.6, [-0.03, -0.01, 0.01, 0.00]),
+
+    # Pac-12 / Mountain West / Group of 5 Contenders
+    ("ncaaf_BSU", "Boise State Broncos", "Pac-12", "#0033A0", "#D64309", 0.22, -0.04, 52, 75, 18, 35, 8, 38, 25.8, [0.17, 0.20, 0.23, 0.22]),
+    ("ncaaf_CSU", "Colorado State Rams", "Pac-12", "#1E4D2B", "#C8C372", 0.06, 0.01, 43, 57, 16, 31, 6, 32, 27.0, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_WSU", "Washington State Cougars", "Pac-12", "#981E32", "#5E6A71", 0.12, 0.03, 45, 63, 15, 29, 6, 31, 24.9, [0.07, 0.10, 0.13, 0.12]),
+    ("ncaaf_ORST", "Oregon State Beavers", "Pac-12", "#DC4405", "#000000", 0.05, 0.02, 42, 56, 16, 30, 6, 31, 27.9, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_FRES", "Fresno State Bulldogs", "Pac-12", "#DB0032", "#002E6D", 0.06, 0.02, 42, 57, 16, 30, 6, 32, 26.6, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_SDSU", "San Diego State Aztecs", "Pac-12", "#A6192E", "#000000", 0.00, -0.03, 39, 52, 17, 33, 7, 35, 28.4, [-0.02, 0.00, 0.02, 0.00]),
+    ("ncaaf_USU", "Utah State Aggies", "Pac-12", "#00263A", "#8A8D8F", 0.04, 0.07, 41, 55, 14, 27, 5, 28, 24.3, [0.01, 0.03, 0.05, 0.04]),
+    ("ncaaf_TXST", "Texas State Bobcats", "Pac-12", "#501214", "#8D734A", 0.08, 0.03, 44, 59, 15, 29, 6, 31, 24.0, [0.05, 0.07, 0.09, 0.08]),
+
+    ("ncaaf_UNLV", "UNLV Rebels", "Mountain West", "#CF0A2C", "#666666", 0.14, 0.00, 47, 65, 16, 31, 6, 33, 25.5, [0.09, 0.12, 0.15, 0.14]),
+    ("ncaaf_ARMY", "Army Black Knights", "American", "#D4BF91", "#000000", 0.15, -0.05, 47, 67, 18, 35, 7, 37, 30.5, [0.10, 0.13, 0.16, 0.15]),
+    ("ncaaf_NAVY", "Navy Midshipmen", "American", "#00205B", "#C59B27", 0.12, -0.01, 45, 63, 17, 32, 6, 33, 29.8, [0.07, 0.10, 0.13, 0.12]),
+    ("ncaaf_TULN", "Tulane Green Wave", "American", "#006747", "#418FDE", 0.13, -0.02, 46, 64, 17, 33, 7, 35, 26.8, [0.08, 0.11, 0.14, 0.13]),
+    ("ncaaf_MEM", "Memphis Tigers", "American", "#003087", "#8A8D8F", 0.11, 0.01, 45, 62, 16, 31, 6, 32, 25.8, [0.07, 0.09, 0.12, 0.11]),
+    ("ncaaf_USF", "South Florida Bulls", "American", "#006747", "#CFC493", 0.07, 0.04, 43, 58, 15, 28, 5, 29, 23.8, [0.04, 0.06, 0.08, 0.07]),
+    ("ncaaf_UTSA", "UTSA Roadrunners", "American", "#0C2340", "#F15A22", 0.06, 0.03, 42, 57, 15, 29, 6, 31, 25.7, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_UNT", "North Texas Mean Green", "American", "#00853E", "#FFFFFF", 0.09, 0.07, 44, 60, 14, 26, 5, 28, 23.4, [0.06, 0.08, 0.10, 0.09]),
+    ("ncaaf_ECU", "East Carolina Pirates", "American", "#592A8A", "#FDC82F", 0.05, 0.02, 42, 56, 16, 30, 6, 31, 26.2, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_RICE", "Rice Owls", "American", "#00205B", "#707372", -0.03, 0.04, 38, 50, 15, 29, 5, 30, 27.8, [-0.05, -0.03, -0.01, -0.03]),
+    ("ncaaf_TEM", "Temple Owls", "American", "#9D2235", "#FFFFFF", -0.06, 0.07, 36, 47, 14, 27, 4, 27, 26.5, [-0.08, -0.06, -0.04, -0.06]),
+    ("ncaaf_TULSA", "Tulsa Golden Hurricane", "American", "#002D62", "#C5B783", -0.04, 0.08, 37, 49, 13, 26, 5, 27, 25.5, [-0.06, -0.04, -0.02, -0.04]),
+    ("ncaaf_UAB", "UAB Blazers", "American", "#00382B", "#D1AC00", -0.02, 0.07, 38, 51, 14, 27, 5, 28, 25.9, [-0.04, -0.02, 0.00, -0.02]),
+    ("ncaaf_CLT", "Charlotte 49ers", "American", "#005035", "#A49665", -0.05, 0.06, 37, 48, 14, 27, 5, 28, 27.1, [-0.07, -0.05, -0.03, -0.05]),
+    ("ncaaf_FAU", "Florida Atlantic Owls", "American", "#003366", "#CC0000", -0.04, 0.05, 37, 49, 15, 28, 5, 29, 26.7, [-0.06, -0.04, -0.02, -0.04]),
+
+    # Sun Belt
+    ("ncaaf_JMU", "James Madison Dukes", "Sun Belt", "#450084", "#B5A167", 0.10, -0.04, 45, 62, 18, 34, 7, 36, 26.4, [0.06, 0.09, 0.11, 0.10]),
+    ("ncaaf_ULL", "Louisiana Ragin Cajuns", "Sun Belt", "#CE181E", "#FFFFFF", 0.08, 0.00, 44, 59, 16, 31, 6, 32, 27.2, [0.05, 0.07, 0.09, 0.08]),
+    ("ncaaf_GASO", "Georgia Southern Eagles", "Sun Belt", "#001A3A", "#87714D", 0.06, 0.03, 43, 57, 15, 29, 6, 31, 26.0, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_MRSH", "Marshall Thundering Herd", "Sun Belt", "#00B140", "#FFFFFF", 0.05, 0.01, 42, 56, 16, 30, 6, 32, 26.5, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_APP", "Appalachian State Mountaineers", "Sun Belt", "#000000", "#FFCC00", 0.03, 0.04, 41, 54, 15, 28, 5, 29, 25.8, [0.01, 0.03, 0.04, 0.03]),
+    ("ncaaf_USA", "South Alabama Jaguars", "Sun Belt", "#00205B", "#D11242", 0.06, 0.02, 42, 57, 16, 30, 6, 32, 26.6, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_ODU", "Old Dominion Monarchs", "Sun Belt", "#003057", "#708090", 0.02, 0.01, 40, 53, 16, 31, 6, 32, 26.9, [0.00, 0.02, 0.03, 0.02]),
+    ("ncaaf_CCU", "Coastal Carolina Chanticleers", "Sun Belt", "#006F71", "#A27752", 0.03, 0.05, 41, 54, 15, 28, 5, 29, 27.3, [0.01, 0.03, 0.04, 0.03]),
+    ("ncaaf_ARST", "Arkansas State Red Wolves", "Sun Belt", "#CC092F", "#000000", 0.01, 0.05, 39, 52, 14, 28, 5, 29, 25.1, [-0.01, 0.01, 0.02, 0.01]),
+    ("ncaaf_TROY", "Troy Trojans", "Sun Belt", "#8A2432", "#8A8D8F", -0.04, 0.04, 37, 49, 15, 29, 5, 30, 27.9, [-0.06, -0.04, -0.02, -0.04]),
+    ("ncaaf_GAST", "Georgia State Panthers", "Sun Belt", "#0039A6", "#CC0000", -0.05, 0.07, 36, 48, 14, 27, 5, 28, 26.2, [-0.07, -0.05, -0.03, -0.05]),
+    ("ncaaf_USM", "Southern Miss Golden Eagles", "Sun Belt", "#FFC72C", "#000000", -0.12, 0.08, 33, 44, 13, 26, 4, 26, 27.4, [-0.14, -0.12, -0.10, -0.12]),
+    ("ncaaf_ULM", "UL Monroe Warhawks", "Sun Belt", "#840029", "#FFC72C", -0.03, 0.05, 38, 50, 15, 28, 5, 29, 28.5, [-0.05, -0.03, -0.01, -0.03]),
+
+    # Conference USA & Independents
+    ("ncaaf_JSU", "Jacksonville State Gamecocks", "CUSA", "#CC0000", "#FFFFFF", 0.08, 0.00, 44, 59, 16, 31, 6, 32, 24.5, [0.05, 0.07, 0.09, 0.08]),
+    ("ncaaf_LIB", "Liberty Flames", "CUSA", "#0C2340", "#C8102E", 0.08, 0.01, 44, 59, 16, 31, 6, 32, 27.2, [0.05, 0.07, 0.09, 0.08]),
+    ("ncaaf_WKU", "Western Kentucky Hilltoppers", "CUSA", "#F32026", "#FFFFFF", 0.07, 0.02, 43, 58, 16, 30, 6, 32, 25.1, [0.04, 0.06, 0.08, 0.07]),
+    ("ncaaf_SHSU", "Sam Houston Bearkats", "CUSA", "#F36F21", "#002D62", 0.04, -0.02, 41, 55, 17, 33, 7, 35, 27.5, [0.01, 0.03, 0.05, 0.04]),
+    ("ncaaf_UConn", "UConn Huskies", "Independent", "#000E2F", "#E03A3E", 0.06, 0.00, 43, 57, 16, 31, 6, 32, 26.8, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_KSU_OWLS", "Kennesaw State Owls", "CUSA", "#000000", "#FDBB30", -0.08, 0.06, 35, 46, 14, 27, 4, 27, 28.2, [-0.10, -0.08, -0.06, -0.08]),
+    ("ncaaf_DEL", "Delaware Fightin Blue Hens", "CUSA", "#00539F", "#FFD200", 0.01, 0.02, 40, 53, 16, 30, 6, 31, 27.0, [-0.01, 0.01, 0.02, 0.01]),
+    ("ncaaf_FIU", "FIU Panthers", "CUSA", "#081E3F", "#B6862C", -0.06, 0.06, 36, 47, 14, 27, 5, 28, 26.9, [-0.08, -0.06, -0.04, -0.06]),
+    ("ncaaf_MTSU", "Middle Tennessee Blue Raiders", "CUSA", "#0066CC", "#FFFFFF", -0.07, 0.08, 35, 46, 13, 26, 4, 26, 26.4, [-0.09, -0.07, -0.05, -0.07]),
+    ("ncaaf_NMSU", "New Mexico State Aggies", "CUSA", "#861F41", "#FFFFFF", -0.09, 0.08, 34, 45, 13, 26, 4, 26, 27.9, [-0.11, -0.09, -0.07, -0.09]),
+    ("ncaaf_UTEP", "UTEP Miners", "CUSA", "#041E42", "#FF5910", -0.08, 0.07, 35, 46, 14, 27, 5, 28, 26.7, [-0.10, -0.08, -0.06, -0.08]),
+    ("ncaaf_LT", "Louisiana Tech Bulldogs", "CUSA", "#002D65", "#D32F2F", -0.03, -0.01, 38, 50, 17, 32, 6, 33, 28.0, [-0.05, -0.03, -0.01, -0.03]),
+
+    # MAC
+    ("ncaaf_TOL", "Toledo Rockets", "MAC", "#00205B", "#FFD100", 0.04, 0.00, 41, 55, 16, 31, 6, 32, 26.5, [0.01, 0.03, 0.05, 0.04]),
+    ("ncaaf_M-OH", "Miami RedHawks", "MAC", "#B61219", "#000000", 0.03, -0.03, 41, 54, 17, 33, 7, 35, 28.2, [0.01, 0.03, 0.04, 0.03]),
+    ("ncaaf_OHIO", "Ohio Bobcats", "MAC", "#00694E", "#CAB99A", 0.04, -0.01, 41, 55, 17, 32, 6, 33, 27.6, [0.01, 0.03, 0.05, 0.04]),
+    ("ncaaf_BGSU", "Bowling Green Falcons", "MAC", "#4F2683", "#FF671F", 0.05, 0.00, 42, 56, 16, 31, 6, 32, 27.4, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_BUFF", "Buffalo Bulls", "MAC", "#005BBB", "#FFFFFF", 0.03, 0.02, 41, 54, 16, 30, 6, 31, 26.8, [0.01, 0.03, 0.04, 0.03]),
+    ("ncaaf_WMU", "Western Michigan Broncos", "MAC", "#532E1F", "#FFC72C", 0.02, 0.05, 40, 53, 15, 28, 5, 29, 26.3, [0.00, 0.02, 0.03, 0.02]),
+    ("ncaaf_NIU", "Northern Illinois Huskies", "MAC", "#BA0C2F", "#000000", 0.01, -0.04, 40, 53, 18, 34, 7, 36, 28.4, [-0.01, 0.01, 0.02, 0.01]),
+    ("ncaaf_CMU", "Central Michigan Chippewas", "MAC", "#6A0032", "#FFC82E", -0.04, 0.04, 37, 49, 15, 29, 5, 30, 27.0, [-0.06, -0.04, -0.02, -0.04]),
+    ("ncaaf_EMU", "Eastern Michigan Eagles", "MAC", "#006633", "#FFFFFF", -0.03, 0.03, 38, 50, 15, 29, 5, 30, 27.5, [-0.05, -0.03, -0.01, -0.03]),
+    ("ncaaf_AKR", "Akron Zips", "MAC", "#041E42", "#A89968", -0.08, 0.07, 35, 46, 14, 27, 4, 27, 26.8, [-0.10, -0.08, -0.06, -0.08]),
+    ("ncaaf_BALL", "Ball State Cardinals", "MAC", "#BA0C2F", "#FFFFFF", -0.07, 0.08, 35, 46, 13, 26, 4, 26, 26.1, [-0.09, -0.07, -0.05, -0.07]),
+    ("ncaaf_KENT", "Kent State Golden Flashes", "MAC", "#002664", "#EAAB00", -0.16, 0.12, 30, 40, 12, 23, 3, 24, 26.5, [-0.18, -0.16, -0.14, -0.16]),
+    ("ncaaf_UMASS", "UMass Minutemen", "MAC", "#881c1c", "#FFFFFF", -0.08, 0.06, 35, 46, 14, 27, 4, 27, 28.0, [-0.10, -0.08, -0.06, -0.08]),
+
+    # Remaining Mountain West
+    ("ncaaf_SJSU", "San Jose State Spartans", "Mountain West", "#0055A2", "#E5A823", 0.05, 0.01, 42, 56, 16, 30, 6, 32, 24.8, [0.02, 0.04, 0.06, 0.05]),
+    ("ncaaf_UNM", "New Mexico Lobos", "Mountain West", "#BA0C2F", "#A7A8AA", 0.06, 0.07, 42, 57, 14, 27, 5, 28, 23.9, [0.03, 0.05, 0.07, 0.06]),
+    ("ncaaf_HAW", "Hawaii Rainbow Warriors", "Mountain West", "#024731", "#C8C8C8", 0.02, 0.02, 40, 53, 16, 30, 6, 31, 26.5, [0.00, 0.02, 0.03, 0.02]),
+    ("ncaaf_WYO", "Wyoming Cowboys", "Mountain West", "#492F24", "#FFC425", -0.03, 0.03, 38, 50, 15, 29, 5, 30, 28.7, [-0.05, -0.03, -0.01, -0.03]),
+    ("ncaaf_AFA", "Air Force Falcons", "Mountain West", "#003087", "#8A8D8F", -0.04, 0.02, 37, 49, 16, 30, 6, 31, 31.0, [-0.06, -0.04, -0.02, -0.04]),
+    ("ncaaf_NEV", "Nevada Wolf Pack", "Mountain West", "#003366", "#807F84", -0.03, 0.04, 38, 50, 15, 28, 5, 29, 27.6, [-0.05, -0.03, -0.01, -0.03]),
+]
+
 import requests
 import os
 import json
@@ -184,13 +341,36 @@ def build_seed_datasets():
 def fetch_live_or_fallback_slates(league: str, model=None):
     if league != "nfl":
         return [
-            {"game_id": 9001, "week_label": "CFP Round 1", "kickoff_label": "Fri Dec 19, 6:00 PM MT", "away": "ncaaf_IND", "home": "ncaaf_BYU", "vegas_spread": 3.5},
-            {"game_id": 9002, "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 10:00 AM MT", "away": "ncaaf_SMU", "home": "ncaaf_PSU", "vegas_spread": -9.5},
-            {"game_id": 9003, "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 2:00 PM MT", "away": "ncaaf_CLEM", "home": "ncaaf_TEX", "vegas_spread": -11.5},
-            {"game_id": 9004, "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 6:00 PM MT", "away": "ncaaf_ASU", "home": "ncaaf_ND", "vegas_spread": -7.0},
-            {"game_id": 9101, "week_label": "CFP Quarters", "kickoff_label": "Tue Dec 31, 5:30 PM MT", "away": "ncaaf_BYU", "home": "ncaaf_ORE", "vegas_spread": -10.5},
-            {"game_id": 9102, "week_label": "CFP Quarters", "kickoff_label": "Wed Jan 1, 11:00 AM MT", "away": "ncaaf_TEX", "home": "ncaaf_UGA", "vegas_spread": -4.0},
+            # Army-Navy Game
+            {"game_id": "ncaaf_army_navy", "week_label": "Army-Navy", "kickoff_label": "Sat Dec 12, 1:00 PM MT", "away": "ncaaf_NAVY", "home": "ncaaf_ARMY", "vegas_spread": -3.5},
+            
+            # Early Bowl Slate
+            {"game_id": "bowl_salute", "week_label": "Early Bowls", "kickoff_label": "Tue Dec 15, 3:30 PM MT", "away": "ncaaf_KSU_OWLS", "home": "ncaaf_TULSA", "vegas_spread": 4.5},
+            {"game_id": "bowl_frisco_classic", "week_label": "Early Bowls", "kickoff_label": "Tue Dec 15, 7:00 PM MT", "away": "ncaaf_UNT", "home": "ncaaf_BUFF", "vegas_spread": -6.5},
+            {"game_id": "bowl_san_juan", "week_label": "Early Bowls", "kickoff_label": "Wed Dec 16, 5:30 PM MT", "away": "ncaaf_USA", "home": "ncaaf_FRES", "vegas_spread": -2.5},
+            {"game_id": "bowl_boca_raton", "week_label": "Early Bowls", "kickoff_label": "Fri Dec 18, 9:00 AM MT", "away": "ncaaf_UConn", "home": "ncaaf_FAU", "vegas_spread": -6.5},
+            {"game_id": "bowl_gasparilla", "week_label": "Early Bowls", "kickoff_label": "Fri Dec 18, 12:30 PM MT", "away": "ncaaf_CIN", "home": "ncaaf_BAMA", "vegas_spread": 13.5},
+            
+            # College Football Playoff - First Round (On-Campus Sites)
+            {"game_id": "cfp_rd1_byu", "week_label": "CFP Round 1", "kickoff_label": "Fri Dec 19, 6:00 PM MT", "away": "ncaaf_IND", "home": "ncaaf_BYU", "vegas_spread": 3.5},
+            {"game_id": "cfp_rd1_texas", "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 10:00 AM MT", "away": "ncaaf_BSU", "home": "ncaaf_TEX", "vegas_spread": 10.5},
+            {"game_id": "cfp_rd1_tenn", "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 2:00 PM MT", "away": "ncaaf_IOWA", "home": "ncaaf_TENN", "vegas_spread": 8.5},
+            {"game_id": "cfp_rd1_miami", "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 6:00 PM MT", "away": "ncaaf_TTU", "home": "ncaaf_MIA", "vegas_spread": 6.5},
+
+            # Christmas Week Bowls
+            {"game_id": "bowl_myrtle", "week_label": "Bowl Season", "kickoff_label": "Mon Dec 21, 9:00 AM MT", "away": "ncaaf_APP", "home": "ncaaf_MTSU", "vegas_spread": -7.5},
+            {"game_id": "bowl_potato", "week_label": "Bowl Season", "kickoff_label": "Mon Dec 21, 12:30 PM MT", "away": "ncaaf_WMU", "home": "ncaaf_TXST", "vegas_spread": 8.0},
+            {"game_id": "bowl_new_orleans", "week_label": "Bowl Season", "kickoff_label": "Wed Dec 23, 12:00 PM MT", "away": "ncaaf_ULL", "home": "ncaaf_JSU", "vegas_spread": -3.0},
+            {"game_id": "bowl_armed_forces", "week_label": "Bowl Season", "kickoff_label": "Wed Dec 23, 3:30 PM MT", "away": "ncaaf_UTSA", "home": "ncaaf_AFA", "vegas_spread": -5.5},
+            {"game_id": "bowl_hawaii", "week_label": "Bowl Season", "kickoff_label": "Thu Dec 24, 5:00 PM MT", "away": "ncaaf_SDSU", "home": "ncaaf_UNLV", "vegas_spread": 6.5},
+
+            # CFP Quarterfinals (Major NY6 Bowls)
+            {"game_id": "cfp_qtr_fiesta", "week_label": "CFP Quarters", "kickoff_label": "Wed Dec 30, 5:30 PM MT", "away": "ncaaf_BYU", "home": "ncaaf_ORE", "vegas_spread": -10.5},
+            {"game_id": "cfp_qtr_peach", "week_label": "CFP Quarters", "kickoff_label": "Fri Jan 1, 11:00 AM MT", "away": "ncaaf_MIA", "home": "ncaaf_UGA", "vegas_spread": -7.5},
+            {"game_id": "cfp_qtr_rose", "week_label": "CFP Quarters", "kickoff_label": "Fri Jan 1, 3:00 PM MT", "away": "ncaaf_TEX", "home": "ncaaf_OSU", "vegas_spread": -3.5},
+            {"game_id": "cfp_qtr_cotton", "week_label": "CFP Quarters", "kickoff_label": "Fri Jan 1, 6:45 PM MT", "away": "ncaaf_TENN", "home": "ncaaf_ND", "vegas_spread": -4.0},
         ]
+
 
     slates = []
     # 1. Attempt live ESPN scoreboard pull for Week 14
