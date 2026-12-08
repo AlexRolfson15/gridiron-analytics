@@ -277,8 +277,13 @@
 
   <!-- TAB 2: SCHEDULE & MATCHUPS -->
   <div id="tab-schedule" class="tab-content">
-    <div class="schedule-toolbar">
+    <div class="schedule-toolbar" style="gap: 12px; flex-wrap: wrap;">
       <div style="font-weight: 600;" id="schedule-week-title">Upcoming Slate</div>
+      <div style="min-width: 190px;">
+        <select id="week-selector" onchange="renderSchedule()">
+          <option value="ALL">All Available Weeks</option>
+        </select>
+      </div>
     </div>
     <div class="schedule-grid" id="schedule-container">
       <div class="loading-notice">Loading schedule...</div>
@@ -406,46 +411,72 @@
       });
     }
 
+    function populateWeekSelector(allGames) {
+      const sel = document.getElementById('week-selector');
+      if (!sel) return;
+      const previousVal = sel.value;
+      const weeks = [...new Set(allGames.map(g => g.week_label || 'Week 14'))];
+      sel.innerHTML = '<option value="ALL">All Available Weeks</option>';
+      weeks.forEach(w => sel.add(new Option(w, w)));
+      if (weeks.includes(previousVal)) {
+        sel.value = previousVal;
+      } else if (weeks.length > 0) {
+        sel.value = weeks[0];
+      }
+    }
+
     function renderSchedule() {
       const container = document.getElementById('schedule-container');
       container.innerHTML = '';
-      const games = rawData.games || rawData.matchups || rawData.schedule || [];
-      if (!games || games.length === 0) {
+      const allGames = (rawData && (rawData.games || rawData.matchups || rawData.schedule)) || [];
+      if (!allGames || allGames.length === 0) {
         container.innerHTML = '<div class="loading-notice">No games scheduled for this slate.</div>';
         return;
       }
 
-      document.getElementById('schedule-week-title').innerText = `${currentLeague.toUpperCase()} Featured Slate (${games.length} Games)`;
+      populateWeekSelector(allGames);
+      const selectedWeek = document.getElementById('week-selector')?.value || 'ALL';
+      const games = selectedWeek === 'ALL'
+        ? allGames
+        : allGames.filter(g => (g.week_label || 'Week 14') === selectedWeek);
+
+      document.getElementById('schedule-week-title').innerText =
+        `${currentLeague.toUpperCase()} • ${selectedWeek === 'ALL' ? 'All Weeks' : selectedWeek} (${games.length} Games)`;
+
+      if (games.length === 0) {
+        container.innerHTML = '<div class="loading-notice">No games scheduled for this week.</div>';
+        return;
+      }
 
       games.forEach(g => {
         const card = document.createElement('div');
         card.className = 'game-card';
         const away = g.away_name || g.away_team;
         const home = g.home_name || g.home_team;
-        const winProb = g.home_win_prob ? (g.home_win_prob > 1 ? g.home_win_prob : g.home_win_prob * 100).toFixed(1) : '--';
-        const spreadVal = g.model_spread !== undefined ? g.model_spread : (g.spread !== undefined ? g.spread : 0);
-        const vegasVal = g.vegas_spread !== undefined ? g.vegas_spread : '--';
-        const edgeVal = g.spread_edge !== undefined ? g.spread_edge : '--';
-        const projAway = g.pred_away_score !== undefined ? g.pred_away_score : (g.proj_away || 0);
-        const projHome = g.pred_home_score !== undefined ? g.pred_home_score : (g.proj_home || 0);
+        const winProb = g.home_win_prob ? (g.home_win_prob > 1 ? Number(g.home_win_prob) : Number(g.home_win_prob) * 100).toFixed(1) : '--';
+        const spreadVal = g.model_spread !== undefined ? Number(g.model_spread) : (g.spread !== undefined ? Number(g.spread) : 0);
+        const vegasVal = g.vegas_spread !== undefined ? Number(g.vegas_spread) : 0;
+        const edgeVal = g.spread_edge !== undefined ? Number(g.spread_edge) : 0;
+        const projAway = g.pred_away_score !== undefined ? Number(g.pred_away_score) : Number(g.proj_away || 0);
+        const projHome = g.pred_home_score !== undefined ? Number(g.pred_home_score) : Number(g.proj_home || 0);
 
         card.innerHTML = `
           <div class="game-header">
-            <span>${g.kickoff_label || 'Upcoming'}</span>
+            <span><strong>${g.week_label || 'Week 14'}</strong> • ${g.kickoff_label || 'Upcoming'}</span>
             <span>Home Win Prob: <strong>${winProb}%</strong></span>
           </div>
           <div class="game-teams">
             <span>${away} @ ${home}</span>
-            <span class="badge-edge">Model: ${spreadVal >= 0 ? '+' : ''}${spreadVal}</span>
+            <span class="badge-edge">Model: ${spreadVal >= 0 ? '+' : ''}${spreadVal.toFixed(1)}</span>
           </div>
           <div class="game-stats">
             <div class="stat-row">
               <span>Projected Score:</span>
-              <span><strong>${Number(projAway).toFixed(1)} - ${Number(projHome).toFixed(1)}</strong></span>
+              <span><strong>${away} ${projAway.toFixed(1)} — ${home} ${projHome.toFixed(1)}</strong></span>
             </div>
             <div class="stat-row">
               <span>Vegas Spread / Edge:</span>
-              <span>${vegasVal >= 0 ? '+' : ''}${vegasVal} (Edge: <strong style="color:var(--green)">${edgeVal}</strong>)</span>
+              <span>${vegasVal >= 0 ? '+' : ''}${vegasVal.toFixed(1)} (Edge: <strong style="color:var(--green)">${edgeVal >= 0 ? '+' : ''}${edgeVal.toFixed(1)}</strong>)</span>
             </div>
           </div>
         `;
