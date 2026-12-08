@@ -1,0 +1,113 @@
+import os
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+import psycopg2
+from psycopg2.extras import RealDictCursor
+
+app = FastAPI(title="Gridiron Analytics API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+def get_conn():
+    db_url = os.getenv("DATABASE_URL")
+    if not db_url:
+        raise HTTPException(status_code=500, detail="DATABASE_URL not configured")
+    return psycopg2.connect(db_url, cursor_factory=RealDictCursor)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/overview")
+def get_overview(league: str = Query("nfl", pattern="^(nfl|ncaaf)$")):
+    conn = get_conn()
+    cur = conn.cursor()
+
+    cur.execute(
+        """
+        SELECT DISTINCT as_of_timestamp
+        FROM team_ratings_snapshots
+        WHERE league = %s
+        ORDER BY as_of_timestamp DESC
+        LIMIT 2
+        """,
+        (league,),
+    )
+    ts_rows = cur.fetchall()
+    if not ts_rows:
+        cur.close()
+        conn.close()
+        raise HTTPException(status_code=404, detail="No ratings snapshots found")
+
+    latest_ts = ts_rows[0]["as_of_timestamp"]
+    prev_ts = ts_rows[1]["as_of_timestamp"] if len(ts_rows) > 1 else None
+
+    cur.execute(
+        """
+        SELECT
+            s.rank, s.prev_rank, s.rank_delta, s.team_key, t.name, t.conference,
+            t.primary_color, t.secondary_color, s.power_rating, s.adj_off_epa,
+            s.adj_def_epa, s.pass_epa_pct, s.rush_epa_pct, s.early_down_sr_pct,
+            s.redzone_td_pct, s.havoc_rate_pct, s.stuff_rate_pct, s.sack_rate_pct,
+            s.pressure_rate_pct, s.conf_adj, s.pace_sec_per_play, s.rolling_series_json
+        FROM team_ratings_snapshots s
+        JOIN teams t ON s.team_key = t.team_key
+        WHERE s.league = %s AND s.as_of_timestamp = %s
+        ORDER BY s.rank ASC
+        """,
+        (league, latest_ts),
+    )
+    ratings = cur.fetchall()
+
+    prev_map = {}
+    if prev_ts:
+        cur.execute(
+            """
+            SELECT team_key, power_rating
+            FROM team_ratings_snapshots
+            WHERE league = %s AND as_of_timestamp = %s
+            """,
+            (league, prev_ts),
+        )
+        prev_map = {r["team_key"]: float(r["power_rating"]) for r in cur.fetchall()}
+
+    for r in ratings:
+        curr_pr = float(r["power_rating"])
+        old_pr = prev_map.get(r["team_key"], curr_pr)
+        r["power_delta"] = round(curr_pr - old_pr, 3)
+
+    cur.execute(
+        """
+        SELECT
+            p.game_id, p.kickoff_label, p.away_team_key, ta.name AS away_name,
+            ta.primary_color AS away_color, p.home_team_key, th.name AS home_name,
+            th.primary_color AS home_color, p.pred_away_score, p.pred_home_score,
+            p.model_spread, p.vegas_spread, p.spread_edge, p.home_win_prob,
+            p.margin_hist_json
+        FROM game_predictions p
+        JOIN teams ta ON p.away_team_key = ta.team_key
+        JOIN teams th ON p.home_team_key = th.team_key
+        WHERE p.league = %s AND p.as_of_timestamp = %s
+        ORDER BY p.game_id ASC
+        """,
+        (league, latest_ts),
+    )
+    games = cur.fetchall()
+    cur.close()
+    conn.close()
+
+    return {
+        "league": league,
+        "as_of_timestamp": latest_ts.isoformat(),
+        "ratings": ratings,
+        "games": games,
+    }

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gridiron Analytics — Power Ratings & Simulations</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .controls { display: flex; gap: 10px; align-items: center; }
+    button, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.active {
+      background: var(--accent);
+      color: #061220;
+      font-weight: 700;
+      border-color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    tr.clickable:hover { background: rgba(56, 189, 248, 0.08); cursor: pointer; }
+    .pos { color: var(--good); font-weight: 600; }
+    .neg { color: var(--bad); font-weight: 600; }
+    .games-list { display: flex; flex-direction: column; gap: 10px; }
+    .game-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .game-item.selected { border-color: var(--accent); }
+    .game-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .game-matchup { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .game-stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.84rem; }
+    .chart-wrap { margin-top: 16px; height: 260px; }
+    .meta { color: var(--muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Gridiron Analytics</h1>
+        <div class="meta" id="snapshot-meta">Loading snapshot...</div>
+      </div>
+      <div class="controls">
+        <button id="btn-nfl" class="active" onclick="setLeague('nfl')">NFL</button>
+        <button id="btn-ncaaf" onclick="setLeague('ncaaf')">NCAAF</button>
+        <button onclick="loadData()">Refresh</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Composite Power Ratings</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Team</th>
+                <th>Rating</th>
+                <th>Δ</th>
+                <th>Off EPA</th>
+                <th>Def EPA</th>
+                <th>Early SR%</th>
+                <th>Havoc%</th>
+              </tr>
+            </thead>
+            <tbody id="ratings-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Matchup Projections & 10,000-Sim Distribution</h2>
+        <div class="games-list" id="games-list"></div>
+        <div class="chart-wrap">
+          <canvas id="marginChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    let currentLeague = "nfl";
+    let currentGames = [];
+    let selectedGameIdx = 0;
+    let chartInstance = null;
+
+    function setLeague(league) {
+      currentLeague = league;
+      selectedGameIdx = 0;
+      document.getElementById("btn-nfl").classList.toggle("active", league === "nfl");
+      document.getElementById("btn-ncaaf").classList.toggle("active", league === "ncaaf");
+      loadData();
+    }
+
+    function fmtDelta(val) {
+      const n = Number(val || 0);
+      if (n > 0) return `<span class="pos">+${n.toFixed(2)}</span>`;
+      if (n < 0) return `<span class="neg">${n.toFixed(2)}</span>`;
+      return `<span class="meta">0.00</span>`;
+    }
+
+    function renderRatings(ratings) {
+      const tbody = document.getElementById("ratings-body");
+      tbody.innerHTML = ratings.map(r => `
+        <tr class="clickable">
+          <td>${r.rank}</td>
+          <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${r.primary_color};margin-right:6px;"></span><strong>${r.name}</strong> <span class="meta">(${r.conference})</span></td>
+          <td><strong>${Number(r.power_rating).toFixed(2)}</strong></td>
+          <td>${fmtDelta(r.power_delta)}</td>
+          <td>${Number(r.adj_off_epa).toFixed(3)}</td>
+          <td>${Number(r.adj_def_epa).toFixed(3)}</td>
+          <td>${r.early_down_sr_pct}%</td>
+          <td>${r.havoc_rate_pct}%</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderGames(games) {
+      currentGames = games || [];
+      const list = document.getElementById("games-list");
+      if (!currentGames.length) {
+        list.innerHTML = `<div class="meta">No matchups for this snapshot.</div>`;
+        return;
+      }
+      list.innerHTML = currentGames.map((g, idx) => {
+        const edge = Number(g.spread_edge || 0);
+        const edgeCls = edge > 0 ? "pos" : edge < 0 ? "neg" : "meta";
+        return `
+          <div class="game-item ${idx === selectedGameIdx ? "selected" : ""}" onclick="selectGame(${idx})">
+            <div class="game-top">
+              <span>${g.kickoff_label}</span>
+              <span>Home Win Prob: <strong>${Number(g.home_win_prob).toFixed(1)}%</strong></span>
+            </div>
+            <div class="game-matchup">${g.away_name} @ ${g.home_name}</div>
+            <div class="game-stats">
+              <span>Proj Score: <strong>${g.away_name} ${g.pred_away_score} – ${g.home_name} ${g.pred_home_score}</strong></span>
+              <span>Model Spread: <strong>${Number(g.model_spread) > 0 ? "+" : ""}${g.model_spread}</strong></span>
+              <span>Vegas: <strong>${Number(g.vegas_spread) > 0 ? "+" : ""}${g.vegas_spread}</strong></span>
+              <span>Edge: <strong class="${edgeCls}">${edge > 0 ? "+" : ""}${edge.toFixed(1)}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+      renderChart(currentGames[selectedGameIdx]);
+    }
+
+    function selectGame(idx) {
+      selectedGameIdx = idx;
+      renderGames(currentGames);
+    }
+
+    function renderChart(game) {
+      if (!game) return;
+      const hist = Array.isArray(game.margin_hist_json)
+        ? game.margin_hist_json
+        : JSON.parse(game.margin_hist_json || "[]");
+      const labels = hist.map(b => b.bucket);
+      const probs = hist.map(b => Number(b.prob));
+
+      const ctx = document.getElementById("marginChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: `${game.home_name} Margin Probability (%)`,
+            data: probs,
+            backgroundColor: game.home_color || "#38bdf8",
+            borderRadius: 5,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: "#f8fafc" } },
+            title: {
+              display: true,
+              text: `Simulated Margin Distribution: ${game.away_name} @ ${game.home_name}`,
+              color: "#f8fafc"
+            }
+          },
+          scales: {
+            x: { ticks: { color: "#94a3b8", maxRotation: 45, minRotation: 30 }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+          }
+        }
+      });
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`${API_BASE}/api/overview?league=${currentLeague}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        document.getElementById("snapshot-meta").textContent =
+          `League: ${data.league.toUpperCase()} • Snapshot: ${new Date(data.as_of_timestamp).toLocaleString()}`;
+        renderRatings(data.ratings || []);
+        renderGames(data.games || []);
+      } catch (err) {
+        document.getElementById("snapshot-meta").textContent = `Error loading data: ${err.message}`;
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
