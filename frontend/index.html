@@ -485,21 +485,90 @@
     }
 
     function populateSimSelectors() {
-      const awaySelect = document.getElementById('sim-away-team');
-      const homeSelect = document.getElementById('sim-home-team');
-      awaySelect.innerHTML = '';
-      homeSelect.innerHTML = '';
+  const awaySelect = document.getElementById('sim-away-team');
+  const homeSelect = document.getElementById('sim-home-team');
+  if (!awaySelect || !homeSelect) return;
 
-      if (!rawData || !rawData.ratings) return;
-      rawData.ratings.forEach(t => {
-        const name = t.name || t.team_name;
-        awaySelect.add(new Option(name, name));
-        homeSelect.add(new Option(name, name));
-      });
-      if (homeSelect.options.length > 1) homeSelect.selectedIndex = 1;
+  const prevAway = awaySelect.value;
+  const prevHome = homeSelect.value;
+
+  awaySelect.innerHTML = '';
+  homeSelect.innerHTML = '';
+
+  if (!rawData || !Array.isArray(rawData.ratings) || rawData.ratings.length === 0) return;
+
+  const confOrder = [
+    'ACC',
+    'Big 12',
+    'Big Ten',
+    'SEC',
+    'Pac-12',
+    'American',
+    'CUSA',
+    'MAC',
+    'Mountain West',
+    'Sun Belt',
+    'FBS Independents',
+    'Independent',
+  ];
+
+  const grouped = new Map();
+  for (const t of rawData.ratings) {
+    const conf = (t.conference || (t.league === 'nfl' ? 'NFL' : 'FBS Independents')).trim();
+    if (!grouped.has(conf)) grouped.set(conf, []);
+    grouped.get(conf).push(t);
+  }
+
+  const sortedConfs = Array.from(grouped.keys()).sort((a, b) => {
+    const ia = confOrder.indexOf(a);
+    const ib = confOrder.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
+
+  for (const conf of sortedConfs) {
+    const teams = [...grouped.get(conf)].sort((a, b) => {
+      const ra = a.rank ?? 9999;
+      const rb = b.rank ?? 9999;
+      if (ra !== rb) return ra - rb;
+      const pa = a.power_rating ?? -9999;
+      const pb = b.power_rating ?? -9999;
+      if (pa !== pb) return pb - pa;
+      const na = a.name || a.team_name || '';
+      const nb = b.name || b.team_name || '';
+      return na.localeCompare(nb);
+    });
+
+    const awayGroup = document.createElement('optgroup');
+    awayGroup.label = conf;
+    const homeGroup = document.createElement('optgroup');
+    homeGroup.label = conf;
+
+    for (const t of teams) {
+      const name = t.name || t.team_name;
+      if (!name) continue;
+      const label = t.rank ? `#${t.rank} ${name}` : name;
+      awayGroup.appendChild(new Option(label, name));
+      homeGroup.appendChild(new Option(label, name));
     }
 
-    async function runCustomSim() {
+    awaySelect.appendChild(awayGroup);
+    homeSelect.appendChild(homeGroup);
+  }
+
+  if (prevAway && Array.from(awaySelect.options).some(o => o.value === prevAway)) {
+    awaySelect.value = prevAway;
+  }
+  if (prevHome && Array.from(homeSelect.options).some(o => o.value === prevHome)) {
+    homeSelect.value = prevHome;
+  } else if (homeSelect.options.length > 1 && homeSelect.selectedIndex === 0) {
+    homeSelect.selectedIndex = 1;
+  }
+}
+
+async function runCustomSim() {
       const away = document.getElementById('sim-away-team').value;
       const home = document.getElementById('sim-home-team').value;
       if (!away || !home) return;
