@@ -93,14 +93,25 @@ def get_overview(league: str = Query("nfl", pattern="^(nfl|ncaaf)$"), week: str 
     cur.execute(
         """
         SELECT
-            p.game_id, p.week_label, p.kickoff_label, p.away_team_key, ta.name AS away_name,
-            ta.primary_color AS away_color, p.home_team_key, th.name AS home_name,
-            th.primary_color AS home_color, p.pred_away_score, p.pred_home_score,
-            p.model_spread, p.vegas_spread, p.spread_edge, p.home_win_prob,
+p.game_id, 
+            COALESCE(p.week_label, 'Week 14') AS week_label, 
+            p.kickoff_label, 
+            p.away_team_key, 
+            COALESCE(ta.name, REPLACE(REPLACE(p.away_team_key, 'nfl_', ''), 'ncaaf_', '')) AS away_name,
+            COALESCE(ta.primary_color, '#3b82f6') AS away_color, 
+            p.home_team_key, 
+            COALESCE(th.name, REPLACE(REPLACE(p.home_team_key, 'nfl_', ''), 'ncaaf_', '')) AS home_name,
+            COALESCE(th.primary_color, '#10b981') AS home_color, 
+            p.pred_away_score, 
+            p.pred_home_score,
+            p.model_spread, 
+            p.vegas_spread, 
+            p.spread_edge, 
+            p.home_win_prob,
             p.margin_hist_json
         FROM game_predictions p
-        JOIN teams ta ON p.away_team_key = ta.team_key
-        JOIN teams th ON p.home_team_key = th.team_key
+        LEFT JOIN teams ta ON (p.away_team_key = ta.team_key OR REPLACE(REPLACE(p.away_team_key, 'nfl_', ''), 'ncaaf_', '') = ta.team_key)
+        LEFT JOIN teams th ON (p.home_team_key = th.team_key OR REPLACE(REPLACE(p.home_team_key, 'nfl_', ''), 'ncaaf_', '') = th.team_key)
         WHERE p.league = %s AND p.as_of_timestamp = %s
         ORDER BY p.game_id ASC
         """,
