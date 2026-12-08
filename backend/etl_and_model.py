@@ -185,6 +185,8 @@ def run_pipeline():
     live_nfl = fetch_nfl_live_metrics()
     conn = get_db_connection()
     cur = conn.cursor()
+    cur.execute("ALTER TABLE game_predictions ADD COLUMN IF NOT EXISTS week_label TEXT DEFAULT 'Week 14'")
+    conn.commit()
     latest = {}
 
     for league, rows in datasets.items():
