@@ -341,35 +341,28 @@ def build_seed_datasets():
 def fetch_live_or_fallback_slates(league: str, model=None):
     if league != "nfl":
         return [
-            # Army-Navy Game
-            {"game_id": "ncaaf_army_navy", "week_label": "Army-Navy", "kickoff_label": "Sat Dec 12, 1:00 PM MT", "away": "ncaaf_NAVY", "home": "ncaaf_ARMY", "vegas_spread": -3.5},
-            
-            # Early Bowl Slate
-            {"game_id": "bowl_salute", "week_label": "Early Bowls", "kickoff_label": "Tue Dec 15, 3:30 PM MT", "away": "ncaaf_KSU_OWLS", "home": "ncaaf_TULSA", "vegas_spread": 4.5},
-            {"game_id": "bowl_frisco_classic", "week_label": "Early Bowls", "kickoff_label": "Tue Dec 15, 7:00 PM MT", "away": "ncaaf_UNT", "home": "ncaaf_BUFF", "vegas_spread": -6.5},
-            {"game_id": "bowl_san_juan", "week_label": "Early Bowls", "kickoff_label": "Wed Dec 16, 5:30 PM MT", "away": "ncaaf_USA", "home": "ncaaf_FRES", "vegas_spread": -2.5},
-            {"game_id": "bowl_boca_raton", "week_label": "Early Bowls", "kickoff_label": "Fri Dec 18, 9:00 AM MT", "away": "ncaaf_UConn", "home": "ncaaf_FAU", "vegas_spread": -6.5},
-            {"game_id": "bowl_gasparilla", "week_label": "Early Bowls", "kickoff_label": "Fri Dec 18, 12:30 PM MT", "away": "ncaaf_CIN", "home": "ncaaf_BAMA", "vegas_spread": 13.5},
-            
-            # College Football Playoff - First Round (On-Campus Sites)
-            {"game_id": "cfp_rd1_byu", "week_label": "CFP Round 1", "kickoff_label": "Fri Dec 19, 6:00 PM MT", "away": "ncaaf_IND", "home": "ncaaf_BYU", "vegas_spread": 3.5},
-            {"game_id": "cfp_rd1_texas", "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 10:00 AM MT", "away": "ncaaf_BSU", "home": "ncaaf_TEX", "vegas_spread": 10.5},
-            {"game_id": "cfp_rd1_tenn", "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 2:00 PM MT", "away": "ncaaf_IOWA", "home": "ncaaf_TENN", "vegas_spread": 8.5},
-            {"game_id": "cfp_rd1_miami", "week_label": "CFP Round 1", "kickoff_label": "Sat Dec 20, 6:00 PM MT", "away": "ncaaf_TTU", "home": "ncaaf_MIA", "vegas_spread": 6.5},
+            # Army-Navy & Early Bowl Kickoff
+            {"game_id": "ncaaf_army_navy", "week_label": "Bowls & CFP", "kickoff_label": "Sat Dec 12, 1:00 PM MT", "away": "ncaaf_NAVY", "home": "ncaaf_ARMY", "vegas_spread": -3.5},
+            {"game_id": "bowl_gasparilla", "week_label": "Bowls & CFP", "kickoff_label": "Fri Dec 18, 12:30 PM MT", "away": "ncaaf_CIN", "home": "ncaaf_BAMA", "vegas_spread": 13.5},
 
-            # Christmas Week Bowls
-            {"game_id": "bowl_myrtle", "week_label": "Bowl Season", "kickoff_label": "Mon Dec 21, 9:00 AM MT", "away": "ncaaf_APP", "home": "ncaaf_MTSU", "vegas_spread": -7.5},
-            {"game_id": "bowl_potato", "week_label": "Bowl Season", "kickoff_label": "Mon Dec 21, 12:30 PM MT", "away": "ncaaf_WMU", "home": "ncaaf_TXST", "vegas_spread": 8.0},
-            {"game_id": "bowl_new_orleans", "week_label": "Bowl Season", "kickoff_label": "Wed Dec 23, 12:00 PM MT", "away": "ncaaf_ULL", "home": "ncaaf_JSU", "vegas_spread": -3.0},
-            {"game_id": "bowl_armed_forces", "week_label": "Bowl Season", "kickoff_label": "Wed Dec 23, 3:30 PM MT", "away": "ncaaf_UTSA", "home": "ncaaf_AFA", "vegas_spread": -5.5},
-            {"game_id": "bowl_hawaii", "week_label": "Bowl Season", "kickoff_label": "Thu Dec 24, 5:00 PM MT", "away": "ncaaf_SDSU", "home": "ncaaf_UNLV", "vegas_spread": 6.5},
+            # CFP First Round (Dec 18 - Dec 19, 2026)
+            {"game_id": "cfp_r1_1", "week_label": "CFP First Round", "kickoff_label": "Fri Dec 18, 6:00 PM MT", "away": "ncaaf_IND", "home": "ncaaf_BYU", "vegas_spread": -1.5},
+            {"game_id": "cfp_r1_2", "week_label": "CFP First Round", "kickoff_label": "Sat Dec 19, 10:00 AM MT", "away": "ncaaf_IOWA", "home": "ncaaf_TENN", "vegas_spread": 4.0},
+            {"game_id": "cfp_r1_3", "week_label": "CFP First Round", "kickoff_label": "Sat Dec 19, 1:30 PM MT", "away": "ncaaf_BSU", "home": "ncaaf_TEX", "vegas_spread": 20.5},
+            {"game_id": "cfp_r1_4", "week_label": "CFP First Round", "kickoff_label": "Sat Dec 19, 5:30 PM MT", "away": "ncaaf_TTU", "home": "ncaaf_MIA", "vegas_spread": 6.5},
 
-            # CFP Quarterfinals (Major NY6 Bowls)
-            {"game_id": "cfp_qtr_fiesta", "week_label": "CFP Quarters", "kickoff_label": "Wed Dec 30, 5:30 PM MT", "away": "ncaaf_BYU", "home": "ncaaf_ORE", "vegas_spread": -10.5},
-            {"game_id": "cfp_qtr_peach", "week_label": "CFP Quarters", "kickoff_label": "Fri Jan 1, 11:00 AM MT", "away": "ncaaf_MIA", "home": "ncaaf_UGA", "vegas_spread": -7.5},
-            {"game_id": "cfp_qtr_rose", "week_label": "CFP Quarters", "kickoff_label": "Fri Jan 1, 3:00 PM MT", "away": "ncaaf_TEX", "home": "ncaaf_OSU", "vegas_spread": -3.5},
-            {"game_id": "cfp_qtr_cotton", "week_label": "CFP Quarters", "kickoff_label": "Fri Jan 1, 6:45 PM MT", "away": "ncaaf_TENN", "home": "ncaaf_ND", "vegas_spread": -4.0},
+            # CFP Quarterfinals (Dec 30, 2026 & Jan 1, 2027)
+            {"game_id": "cfp_q_fiesta", "week_label": "CFP Quarterfinals", "kickoff_label": "Wed Dec 30, 5:30 PM MT", "away": "ncaaf_MIA", "home": "ncaaf_UTAH", "vegas_spread": 2.5},
+            {"game_id": "cfp_q_cotton", "week_label": "CFP Quarterfinals", "kickoff_label": "Fri Jan 1, 10:00 AM MT", "away": "ncaaf_TENN", "home": "ncaaf_ND", "vegas_spread": -4.5},
+            {"game_id": "cfp_q_peach", "week_label": "CFP Quarterfinals", "kickoff_label": "Fri Jan 1, 2:00 PM MT", "away": "ncaaf_BYU", "home": "ncaaf_UGA", "vegas_spread": -11.5},
+            {"game_id": "cfp_q_rose", "week_label": "CFP Quarterfinals", "kickoff_label": "Fri Jan 1, 6:00 PM MT", "away": "ncaaf_TEX", "home": "ncaaf_WAKE", "vegas_spread": 5.5},
+
+            # CFP Semifinals & National Championship
+            {"game_id": "cfp_sf_orange", "week_label": "CFP Semifinals", "kickoff_label": "Thu Jan 14, 5:30 PM MT", "away": "ncaaf_UGA", "home": "ncaaf_WAKE", "vegas_spread": -6.5},
+            {"game_id": "cfp_sf_sugar", "week_label": "CFP Semifinals", "kickoff_label": "Fri Jan 15, 5:30 PM MT", "away": "ncaaf_UTAH", "home": "ncaaf_ND", "vegas_spread": -3.5},
+            {"game_id": "cfp_ncg", "week_label": "National Championship", "kickoff_label": "Mon Jan 25, 5:30 PM MT", "away": "ncaaf_UGA", "home": "ncaaf_ND", "vegas_spread": -2.5},
         ]
+
 
 
     slates = []
