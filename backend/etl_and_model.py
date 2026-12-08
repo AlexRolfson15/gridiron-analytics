@@ -615,13 +615,17 @@ def run_pipeline():
             )
         pred_rows = []
         for idx_m, s in enumerate(slates):
-            away_k = s['away']
-            home_k = s['home']
-            team_key_map = {'nfl_WSH': 'nfl_WAS', 'nfl_JAC': 'nfl_JAX'}
-            away_k = team_key_map.get(away_k, away_k)
-            home_k = team_key_map.get(home_k, home_k)
-            if away_k not in latest or home_k not in latest:
-                continue
+        away_k = s['away']
+        home_k = s['home']
+        team_key_map = {'nfl_WSH': 'nfl_WAS', 'nfl_JAC': 'nfl_JAX'}
+        def _norm_key(k):
+            k = team_key_map.get(k, k)
+            if k in latest:
+                return k
+            aliases = {'nfl_LA': 'nfl_LAR', 'nfl_LAR': 'nfl_LA', 'nfl_WAS': 'nfl_WSH', 'nfl_WSH': 'nfl_WAS'}
+            return aliases[k] if aliases.get(k) in latest else k
+        away_k = _norm_key(away_k)
+        home_k = _norm_key(home_k)
             kickoff = s['kickoff_label']
             vegas_sp = float(s['vegas_spread'])
             week_lbl = s.get('week_label', 'Week 14')
