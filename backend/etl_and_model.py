@@ -181,7 +181,7 @@ def build_seed_datasets():
 
 
 
-def fetch_live_or_fallback_slates(league: str, model):
+def fetch_live_or_fallback_slates(league: str, model=None):
     if league != "nfl":
         return [
             {"game_id": 9001, "week_label": "CFP Round 1", "kickoff_label": "Fri Dec 19, 6:00 PM MT", "away": "ncaaf_IND", "home": "ncaaf_BYU", "vegas_spread": 3.5},
