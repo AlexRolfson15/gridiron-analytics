@@ -522,12 +522,16 @@ function renderSchedule() {
   const allGames = ((rawData && (rawData.games || rawData.matchups || rawData.schedule)) || [])
     .filter(g => !/national championship/i.test(String(g.week_label || '') + ' ' + String(g.bowl_name || g.game_label || '')));
 
-  if (!allGames || allGames.length === 0) {
+  populateWeekSelector(allGames);
+    const _w = document.getElementById("week-selector")?.value || "ALL";
+    const _defW = currentLeague === "nfl" ? "Week 14" : "Week 15 (Army-Navy & Bowls)";
+    const _filt = _w === "ALL" ? allGames.slice() : allGames.filter(g => (g.week_label || _defW) === _w);
+    if (!_filt || _filt.length === 0) {
     container.innerHTML = '<div class="loading-notice">No games scheduled for this slate.</div>';
     return;
   }
 
-  populateWeekSelector(allGames);
+  if (false) populateWeekSelector(allGames);
   const selectedWeek = document.getElementById('week-selector')?.value || 'ALL';
   const filtered = selectedWeek === 'ALL'
     ? allGames.slice()
