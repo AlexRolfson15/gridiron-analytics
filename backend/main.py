@@ -172,5 +172,5 @@ def simulate_custom_matchup(req: SimRequest):
         "spread": res["model_spread"],
         "spread_edge": res["spread_edge"],
         "home_win_prob": res["home_win_prob"] / 100.0 if res["home_win_prob"] > 1 else res["home_win_prob"],
-        "margin_distribution": res.get("margin_hist_json") or res.get("hist") or []
+        "margin_distribution": res.get("hist") or res.get("margin_hist_json") or []
     }
